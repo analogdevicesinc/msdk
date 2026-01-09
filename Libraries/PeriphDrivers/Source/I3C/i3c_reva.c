@@ -305,6 +305,42 @@ int MXC_I3C_RevA_SetPPFrequency(mxc_i3c_reva_regs_t *i3c, unsigned int frequency
     return (int)MXC_I3C_RevA_GetPPFrequency(i3c);
 }
 
+int MXC_I3C_RevA_SetPPPeriod(mxc_i3c_reva_regs_t *i3c, unsigned int highPeriodNs,
+                             unsigned int lowPeriodNs)
+{
+    uint32_t highPeriod, lowPeriod, maxHighPeriod;
+    uint32_t i3cTickNs = 1000000000 / PeripheralClock;
+
+    if (highPeriodNs < i3cTickNs || lowPeriodNs < i3cTickNs) {
+        return E_BAD_PARAM;
+    }
+
+    if (highPeriodNs > lowPeriodNs) {
+        lowPeriodNs = highPeriodNs;
+    }
+
+    /* Round high period to closest, round low period up to not exceed the requested rate */
+    highPeriod = (highPeriodNs + (i3cTickNs >> 1)) / i3cTickNs;
+    lowPeriod = (lowPeriodNs / i3cTickNs) + ((lowPeriodNs % i3cTickNs) != 0);
+    if (lowPeriod < highPeriod) {
+        lowPeriod = highPeriod;
+    }
+
+    maxHighPeriod =
+        (MXC_F_I3C_REVA_CONT_CTRL0_PP_BAUD >> MXC_F_I3C_REVA_CONT_CTRL0_PP_BAUD_POS) + 1;
+    if (highPeriod > maxHighPeriod ||
+        (lowPeriod - highPeriod) > MXC_V_I3C_REVA_CONT_CTRL0_PP_ADD_LBAUD_15_FCLK) {
+        return E_BAD_PARAM;
+    }
+
+    i3c->cont_ctrl0 &= ~MXC_F_I3C_REVA_CONT_CTRL0_PP_BAUD;
+    i3c->cont_ctrl0 &= ~MXC_F_I3C_REVA_CONT_CTRL0_PP_ADD_LBAUD;
+    i3c->cont_ctrl0 |= (highPeriod - 1) << MXC_F_I3C_REVA_CONT_CTRL0_PP_BAUD_POS;
+    i3c->cont_ctrl0 |= (lowPeriod - highPeriod) << MXC_F_I3C_REVA_CONT_CTRL0_PP_ADD_LBAUD_POS;
+
+    return (int)MXC_I3C_RevA_GetPPFrequency(i3c);
+}
+
 unsigned int MXC_I3C_RevA_GetPPFrequency(mxc_i3c_reva_regs_t *i3c)
 {
     uint8_t highPeriod, lowPeriod;
@@ -356,6 +392,52 @@ int MXC_I3C_RevA_SetODFrequency(mxc_i3c_reva_regs_t *i3c, unsigned int frequency
     return (int)MXC_I3C_RevA_GetODFrequency(i3c);
 }
 
+int MXC_I3C_RevA_SetODPeriod(mxc_i3c_reva_regs_t *i3c, unsigned int highPeriodNs,
+                             unsigned int lowPeriodNs)
+{
+    uint32_t ppBaud, lowPeriod, maxLowPeriod, ppHighNs;
+    uint32_t i3cTickNs = 1000000000 / PeripheralClock;
+    bool highPP;
+
+    ppBaud = (i3c->cont_ctrl0 & MXC_F_I3C_REVA_CONT_CTRL0_PP_BAUD) >>
+             MXC_F_I3C_REVA_CONT_CTRL0_PP_BAUD_POS;
+    ppBaud = ppBaud + 1;
+    ppHighNs = ppBaud * i3cTickNs;
+
+    /* OD low period cannot be shorter than PP high period */
+    if (lowPeriodNs < ppHighNs) {
+        lowPeriodNs = ppHighNs;
+    }
+
+    /* OD high period is either PP high period (ODHPP=1), or same as OD low period
+     * (ODHPP=0). Use PP high period if the request is within one tick of it.
+     */
+    highPP = highPeriodNs < (ppHighNs + i3cTickNs);
+    if (!highPP) {
+        if (highPeriodNs < lowPeriodNs) {
+            return E_BAD_PARAM;
+        }
+        lowPeriodNs = highPeriodNs;
+    }
+
+    /* Round up to not go below the requested minimum */
+    lowPeriod = (lowPeriodNs / ppHighNs) + ((lowPeriodNs % ppHighNs) != 0);
+
+    maxLowPeriod =
+        (MXC_F_I3C_REVA_CONT_CTRL0_OD_LBAUD >> MXC_F_I3C_REVA_CONT_CTRL0_OD_LBAUD_POS) + 1;
+    if (lowPeriod > maxLowPeriod) {
+        return E_BAD_PARAM;
+    }
+
+    i3c->cont_ctrl0 &= ~(MXC_F_I3C_REVA_CONT_CTRL0_OD_LBAUD | MXC_F_I3C_REVA_CONT_CTRL0_OD_HP);
+    i3c->cont_ctrl0 |= (lowPeriod - 1) << MXC_F_I3C_REVA_CONT_CTRL0_OD_LBAUD_POS;
+    if (highPP) {
+        i3c->cont_ctrl0 |= 1 << MXC_F_I3C_REVA_CONT_CTRL0_OD_HP_POS;
+    }
+
+    return (int)MXC_I3C_RevA_GetODFrequency(i3c);
+}
+
 unsigned int MXC_I3C_RevA_GetODFrequency(mxc_i3c_reva_regs_t *i3c)
 {
     uint8_t highPeriod, lowPeriod, odBaud, ppBaud;
@@ -399,6 +481,60 @@ int MXC_I3C_RevA_SetI2CFrequency(mxc_i3c_reva_regs_t *i3c, unsigned int frequenc
 
     i3c->cont_ctrl0 &= ~MXC_F_I3C_REVA_CONT_CTRL0_I2C_BAUD;
     i3c->cont_ctrl0 |= highPeriod << MXC_F_I3C_REVA_CONT_CTRL0_I2C_BAUD_POS;
+
+    return (int)MXC_I3C_RevA_GetI2CFrequency(i3c);
+}
+
+int MXC_I3C_RevA_SetI2CPeriod(mxc_i3c_reva_regs_t *i3c, unsigned int highPeriodNs,
+                              unsigned int lowPeriodNs)
+{
+    uint32_t ppBaud, odBaud, odLowNs, i2cHighPeriod, i2cLowPeriod, maxHighPeriod, i2cBaud;
+    uint32_t i3cTickNs = 1000000000 / PeripheralClock;
+
+    if (highPeriodNs > lowPeriodNs) {
+        return E_BAD_PARAM;
+    }
+
+    ppBaud = (i3c->cont_ctrl0 & MXC_F_I3C_REVA_CONT_CTRL0_PP_BAUD) >>
+             MXC_F_I3C_REVA_CONT_CTRL0_PP_BAUD_POS;
+    ppBaud = ppBaud + 1;
+
+    odBaud = (i3c->cont_ctrl0 & MXC_F_I3C_REVA_CONT_CTRL0_OD_LBAUD) >>
+             MXC_F_I3C_REVA_CONT_CTRL0_OD_LBAUD_POS;
+    odBaud = odBaud + 1;
+
+    odLowNs = odBaud * ppBaud * i3cTickNs;
+
+    /* Periods are in units of OD low period, round up to meet the requested minimums */
+    i2cHighPeriod = (highPeriodNs / odLowNs) + ((highPeriodNs % odLowNs) != 0);
+    i2cLowPeriod = (lowPeriodNs / odLowNs) + ((lowPeriodNs % odLowNs) != 0);
+    if (i2cHighPeriod == 0) {
+        i2cHighPeriod = 1;
+    }
+    if (i2cLowPeriod < i2cHighPeriod) {
+        i2cLowPeriod = i2cHighPeriod;
+    }
+
+    /* Low period can be at most one unit longer than high period */
+    if (i2cLowPeriod > (i2cHighPeriod + 1)) {
+        i2cHighPeriod = i2cLowPeriod - 1;
+    }
+
+    maxHighPeriod =
+        ((MXC_F_I3C_REVA_CONT_CTRL0_I2C_BAUD >> MXC_F_I3C_REVA_CONT_CTRL0_I2C_BAUD_POS) >> 1) + 1;
+    if (i2cHighPeriod > maxHighPeriod) {
+        return E_BAD_PARAM;
+    }
+
+    i2cBaud = ((i2cHighPeriod - 1) << 1) + (i2cLowPeriod - i2cHighPeriod);
+
+    /* Maximum I2C_BAUD setting (0xF) does not produce a proper signal */
+    if (i2cBaud == (MXC_F_I3C_REVA_CONT_CTRL0_I2C_BAUD >> MXC_F_I3C_REVA_CONT_CTRL0_I2C_BAUD_POS)) {
+        return E_BAD_PARAM;
+    }
+
+    i3c->cont_ctrl0 &= ~MXC_F_I3C_REVA_CONT_CTRL0_I2C_BAUD;
+    i3c->cont_ctrl0 |= i2cBaud << MXC_F_I3C_REVA_CONT_CTRL0_I2C_BAUD_POS;
 
     return (int)MXC_I3C_RevA_GetI2CFrequency(i3c);
 }

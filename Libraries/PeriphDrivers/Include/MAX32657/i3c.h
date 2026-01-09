@@ -228,7 +228,33 @@ int MXC_I3C_Shutdown(mxc_i3c_regs_t *i3c);
 int MXC_I3C_SetPPFrequency(mxc_i3c_regs_t *i3c, unsigned int frequency);
 
 /**
- * @brief   Get the frequency of the I3C push-pull mode. Should only be used in 
+ * @brief   Sets the SCL high and low periods for I3C push-pull operation.
+ *
+ * Allows fine-grained control over the push-pull SCL period in controller mode.
+ *
+ * @note
+ * - The function fails if highPeriodNs or lowPeriodNs is shorter than one I3C
+ *   peripheral clock period.
+ * - The low period must be greater than or equal to the high period. The function
+ *   will adjust lowPeriodNs to match highPeriodNs if this condition is not met.
+ * - The high period is rounded to the closest number of clock periods, the low
+ *   period is rounded up.
+ * - The function fails if the high period exceeds 16 clock periods, or if the low
+ *   period exceeds the high period by more than 15 clock periods.
+ *
+ * @see     MXC_I3C_SetPPFrequency()
+ *
+ * @param   i3c           Pointer to I3C registers (selects the I3C block used).
+ * @param   highPeriodNs  Desired SCL high period in nanoseconds.
+ * @param   lowPeriodNs   Desired SCL low period in nanoseconds.
+ *
+ * @return  Negative if error, otherwise actual speed set. See \ref
+ *          MXC_Error_Codes for the list of error return codes.
+ */
+int MXC_I3C_SetPPPeriod(mxc_i3c_regs_t *i3c, unsigned int highPeriodNs, unsigned int lowPeriodNs);
+
+/**
+ * @brief   Get the frequency of the I3C push-pull mode. Should only be used in
  * controller mode.
  *
  * @param   i3c         Pointer to I3C registers.
@@ -254,7 +280,36 @@ unsigned int MXC_I3C_GetPPFrequency(mxc_i3c_regs_t *i3c);
 int MXC_I3C_SetODFrequency(mxc_i3c_regs_t *i3c, unsigned int frequency, bool highPP);
 
 /**
- * @brief   Get the frequency of the I3C open-drain mode. Should only be used in 
+ * @brief   Sets the SCL high and low periods for I3C open-drain operation.
+ *
+ * Allows fine-grained control over the open-drain SCL period in controller mode.
+ * Open-drain SCL period is calculated in units of the push-pull SCL high period.
+ *
+ * @note
+ * - The low period is rounded up to a multiple of the push-pull high period. It is
+ *   at least one push-pull high period, and the function fails if it exceeds 256
+ *   of them.
+ * - If the high period is less than one push-pull high period plus one clock
+ *   period, the push-pull high period is used. Otherwise the high period is the
+ *   same as the low period, which is extended to highPeriodNs if necessary. The
+ *   function fails if highPeriodNs is shorter than lowPeriodNs in this case.
+ * - Unlike MXC_I3C_SetODFrequency(), this function does not limit the minimum
+ *   open-drain low period to 200ns. It is up to the caller to ensure that the
+ *   minimum low period requirement is met.
+ *
+ * @see     MXC_I3C_SetODFrequency()
+ *
+ * @param   i3c           Pointer to I3C registers (selects the I3C block used).
+ * @param   highPeriodNs  Desired SCL high period in nanoseconds.
+ * @param   lowPeriodNs   Desired SCL low period in nanoseconds.
+ *
+ * @return  Negative if error, otherwise actual speed set. See \ref
+ *          MXC_Error_Codes for the list of error return codes.
+ */
+int MXC_I3C_SetODPeriod(mxc_i3c_regs_t *i3c, unsigned int highPeriodNs, unsigned int lowPeriodNs);
+
+/**
+ * @brief   Get the frequency of the I3C open-drain mode. Should only be used in
  * controller mode.
  *
  * @param   i3c         Pointer to I3C registers.
@@ -275,7 +330,34 @@ unsigned int MXC_I3C_GetODFrequency(mxc_i3c_regs_t *i3c);
 int MXC_I3C_SetI2CFrequency(mxc_i3c_regs_t *i3c, unsigned int frequency);
 
 /**
- * @brief   Get the frequency of the I3C in I2C mode. Should only be used in controller 
+ * @brief   Sets the SCL high and low periods for I2C mode. Should only be used in
+ * controller mode.
+ *
+ * Allows fine-grained control over the I2C SCL period in controller mode. I2C SCL
+ * periods are calculated in units of the open-drain SCL low period.
+ *
+ * @note
+ * - The high period cannot be greater than the low period. The function will fail
+ *   if this condition is not met.
+ * - Both periods are rounded up to a multiple of the open-drain low period.
+ * - The low period can be at most one open-drain low period longer than the high
+ *   period. The high period is extended if necessary.
+ * - The function fails if the high period exceeds 8 open-drain low periods, or if
+ *   the result would need the unsupported I2C_BAUD setting 0xF.
+ *
+ * @see     MXC_I3C_SetI2CFrequency()
+ *
+ * @param   i3c           Pointer to I3C registers (selects the I3C block used).
+ * @param   highPeriodNs  SCL high period in nanoseconds.
+ * @param   lowPeriodNs   SCL low period in nanoseconds.
+ *
+ * @return  Negative if error, otherwise actual speed set. See \ref
+ *          MXC_Error_Codes for the list of error return codes.
+ */
+int MXC_I3C_SetI2CPeriod(mxc_i3c_regs_t *i3c, unsigned int highPeriodNs, unsigned int lowPeriodNs);
+
+/**
+ * @brief   Get the frequency of the I3C in I2C mode. Should only be used in controller
  * mode.
  *
  * @param   i3c         Pointer to I3C registers.
@@ -299,7 +381,7 @@ unsigned int MXC_I3C_GetI2CFrequency(mxc_i3c_regs_t *i3c);
 int MXC_I3C_SetSkew(mxc_i3c_regs_t *i3c, uint8_t skew);
 
 /**
- * @brief   Sets the high-keeper implementation for the device. Should only be used 
+ * @brief   Sets the high-keeper implementation for the device. Should only be used
  * in controller mode.
  *
  * See \ref mxc_i3c_high_keeper_t.
