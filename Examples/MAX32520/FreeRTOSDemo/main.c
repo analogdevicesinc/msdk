@@ -2,7 +2,7 @@
  *
  * Copyright (C) 2022-2023 Maxim Integrated Products, Inc. (now owned by 
  * Analog Devices, Inc.),
- * Copyright (C) 2023-2024 Analog Devices, Inc.
+ * Copyright (C) 2023-2026 Analog Devices, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -207,7 +207,9 @@ static void prvProcessInput(char *pBufCmdLine, unsigned int *pIdxCmdLine, unsign
 {
     unsigned int uTransLen;
     BaseType_t xMore;
-    char output[OUTPUT_BUF_SIZE]; /* Buffer for output */
+    char output[OUTPUT_BUF_SIZE + 1]; /* Buffer for output */
+
+    output[OUTPUT_BUF_SIZE] = 0; /* Null terminate for safety */
 
     /* Process character */
     if (cReadChar == 0x08) {
@@ -233,11 +235,8 @@ static void prvProcessInput(char *pBufCmdLine, unsigned int *pIdxCmdLine, unsign
         do {
             xMore = FreeRTOS_CLIProcessCommand(pBufCmdLine, output, OUTPUT_BUF_SIZE);
 
-            /* If xMore == pdTRUE, then output buffer contains no null termination, so
-              *  we know it is OUTPUT_BUF_SIZE. If pdFALSE, we can use strlen.
-              */
-            for (uTransLen = 0; uTransLen < (xMore == pdTRUE ? OUTPUT_BUF_SIZE : strlen(output));
-                 uTransLen++) {
+            /* Last character of the buffer already == Null ==> Safety terminated */
+            for (uTransLen = 0; uTransLen < strlen(output); uTransLen++) {
                 putchar(*(output + uTransLen));
             }
         } while (xMore != pdFALSE);
@@ -411,7 +410,7 @@ int main(void)
             (xTaskCreate(vTickTockTask, (const char *)"TickTock", 2 * configMINIMAL_STACK_SIZE,
                          NULL, tskIDLE_PRIORITY + 2, NULL) != pdPASS) ||
             (xTaskCreate(vCmdLineTask, (const char *)"CmdLineTask",
-                         configMINIMAL_STACK_SIZE + CMD_LINE_BUF_SIZE + OUTPUT_BUF_SIZE, NULL,
+                         configMINIMAL_STACK_SIZE + CMD_LINE_BUF_SIZE + OUTPUT_BUF_SIZE + 1, NULL,
                          tskIDLE_PRIORITY + 1, &cmd_task_id) != pdPASS)) {
             printf("xTaskCreate() failed to create a task.\n");
         } else {

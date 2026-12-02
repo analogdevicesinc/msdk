@@ -225,9 +225,11 @@ void vCmdLineTask(void *pvParameters)
     unsigned int x;
     int tmpLen;
     char buffer[CMD_LINE_BUF_SIZE]; /* Buffer for input */
-    char output[OUTPUT_BUF_SIZE]; /* Buffer for output */
+    char output[OUTPUT_BUF_SIZE + 1]; /* Buffer for output */
     BaseType_t xMore;
     mxc_uart_req_t async_read_req;
+
+    output[OUTPUT_BUF_SIZE] = 0; /* Null terminate for safety */
 
 #if configUSE_TICKLESS_IDLE
     mxc_gpio_cfg_t uart_rx_pin = { MXC_GPIO0, MXC_GPIO_PIN_11, MXC_GPIO_FUNC_IN,
@@ -299,10 +301,9 @@ void vCmdLineTask(void *pvParameters)
                     /* Evaluate */
                     do {
                         xMore = FreeRTOS_CLIProcessCommand(buffer, output, OUTPUT_BUF_SIZE);
-                        /* If xMore == pdTRUE, then output buffer contains no null termination, so
-             *  we know it is OUTPUT_BUF_SIZE. If pdFALSE, we can use strlen.
-             */
-                        for (x = 0; x < (xMore == pdTRUE ? OUTPUT_BUF_SIZE : strlen(output)); x++) {
+
+                        /* Last character of the buffer already == Null ==> Safety terminated */
+                        for (x = 0; x < strlen(output); x++) {
                             putchar(*(output + x));
                         }
                     } while (xMore != pdFALSE);
@@ -391,7 +392,7 @@ int main(void)
             (xTaskCreate(vTickTockTask, (const char *)"TickTock", 2 * configMINIMAL_STACK_SIZE,
                          NULL, tskIDLE_PRIORITY + 3, NULL) != pdPASS) ||
             (xTaskCreate(vCmdLineTask, (const char *)"CmdLineTask",
-                         configMINIMAL_STACK_SIZE + CMD_LINE_BUF_SIZE + OUTPUT_BUF_SIZE, NULL,
+                         configMINIMAL_STACK_SIZE + CMD_LINE_BUF_SIZE + OUTPUT_BUF_SIZE + 1, NULL,
                          tskIDLE_PRIORITY + 1, &cmd_task_id) != pdPASS)) {
             printf("xTaskCreate() failed to create a task.\n");
         } else {
