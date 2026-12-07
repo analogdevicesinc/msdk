@@ -8,7 +8,7 @@
  *
  *  Copyright (c) 2019-2020 Packetcraft, Inc.
  *
- *  Portions Copyright (c) 2022-2023 Analog Devices, Inc.
+ *  Portions Copyright (c) 2022-2026 Analog Devices, Inc.
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -537,11 +537,13 @@ void vCmdLineTask(void *pvParameters)
     unsigned char tmp;
     unsigned int x;
     int uartReadLen;
-    char output[OUTPUT_BUF_SIZE]; /* Buffer for output */
+    char output[OUTPUT_BUF_SIZE + 1]; /* Buffer for output */
     BaseType_t xMore;
     mxc_uart_req_t async_read_req;
     memset(inputBuffer, 0, CMD_LINE_BUF_SIZE);
     bufferIndex = 0;
+
+    output[OUTPUT_BUF_SIZE] = 0; /* Null terminate for safety */
 
     /* Register available CLI commands */
     vRegisterCLICommands();
@@ -644,9 +646,9 @@ void vCmdLineTask(void *pvParameters)
                             do {
                                 xMore = FreeRTOS_CLIProcessCommand(inputBuffer, output,
                                                                    OUTPUT_BUF_SIZE);
-                                for (x = 0;
-                                     x < (xMore == pdTRUE ? OUTPUT_BUF_SIZE : strlen(output));
-                                     x++) {
+
+                                /* Last character of the buffer already == Null ==> Safety terminated */
+                                for (x = 0; x < strlen(output); x++) {
                                     putchar(*(output + x));
                                 }
                             } while (xMore != pdFALSE);
@@ -929,7 +931,7 @@ int main(void)
         }
     }
     xTaskCreate(vCmdLineTask, (const char *)"CmdLineTask",
-                1024 + CMD_LINE_BUF_SIZE + OUTPUT_BUF_SIZE, NULL, tskIDLE_PRIORITY + 1,
+                1024 + CMD_LINE_BUF_SIZE + OUTPUT_BUF_SIZE + 1, NULL, tskIDLE_PRIORITY + 1,
                 &cmd_task_id);
     // TX tranismit test task
     xTaskCreate(txTestTask, (const char *)"Tx Task", 1024, NULL, tskIDLE_PRIORITY + 1, &tx_task_id);
