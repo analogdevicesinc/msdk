@@ -162,6 +162,19 @@ static inline void Wrap_MXC_UART_DisableRxDMA(mxc_uart_regs_t *uart)
     uart->dma &= ~MXC_F_UART_DMA_RXDMA_EN;
 }
 
+static inline int Wrap_MXC_UART_SetFlowCtrl(mxc_uart_regs_t *uart, bool enable)
+{
+    /* RTS and CTS are active low. RTS is deasserted once the RX FIFO is half full. */
+    mxc_uart_flow_t flow = enable ? MXC_UART_FLOW_EN_LOW : MXC_UART_FLOW_DIS;
+
+#if defined(CONFIG_SOC_MAX32665) || defined(CONFIG_SOC_MAX32666)
+    /* The pin map only selects the GPIOs, which pinctrl configures in Zephyr. */
+    return MXC_UART_SetFlowCtrl(uart, flow, MXC_UART_FIFO_DEPTH / 2, MAP_A);
+#else
+    return MXC_UART_SetFlowCtrl(uart, flow, MXC_UART_FIFO_DEPTH / 2);
+#endif
+}
+
 /*
  *  MAX32690, MAX32655 related mapping
  */
@@ -329,6 +342,18 @@ static inline void Wrap_MXC_UART_DisableTxDMA(mxc_uart_regs_t *uart)
 static inline void Wrap_MXC_UART_DisableRxDMA(mxc_uart_regs_t *uart)
 {
     uart->dma &= ~MXC_F_UART_DMA_RX_EN;
+}
+
+static inline int Wrap_MXC_UART_SetFlowCtrl(mxc_uart_regs_t *uart, bool enable)
+{
+#if defined(CONFIG_SOC_MAX32657)
+    /* Hardware flow control is not supported */
+    (void)uart;
+    return enable ? E_NOT_SUPPORTED : E_NO_ERROR;
+#else
+    return MXC_UART_SetFlowCtrl(uart, enable ? MXC_UART_FLOW_EN : MXC_UART_FLOW_DIS,
+                                MXC_UART_FIFO_DEPTH / 2);
+#endif
 }
 
 #endif // defined(CONFIG_SOC_MAX32690) || defined(CONFIG_SOC_MAX32655)
