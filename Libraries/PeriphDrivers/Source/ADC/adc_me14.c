@@ -87,7 +87,13 @@ int MXC_ADC_SetConversionSpeed(uint32_t hz)
         return E_BAD_PARAM;
     }
 
-    uint8_t divider = PeripheralClock / adc_clock_freq;
+    uint32_t divider = PeripheralClock / adc_clock_freq;
+
+    // Integer division rounds the divider down, which can put the ADC clock
+    // above MXC_ADC_MAX_CLOCK. Use the next divider up in that case.
+    if (divider > 0 && (PeripheralClock / divider) > MXC_ADC_MAX_CLOCK) {
+        divider++;
+    }
 
     if (divider > 0xf || divider < 2) {
         return E_BAD_PARAM;
