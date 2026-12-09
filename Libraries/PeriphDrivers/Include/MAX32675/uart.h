@@ -83,6 +83,9 @@ typedef enum {
     /*8M (IBRO) and 32M (EFRO) clocks can be used for UARTs 0 and 2*/
     MXC_UART_IBRO_CLK = 2,
     MXC_UART_ERFO_CLK = 3,
+    /*INRO and AOD clocks can only be used for UART3 (LPUART0)*/
+    MXC_UART_INRO_CLK = 4,
+    MXC_UART_AOD_CLK = 5,
 } mxc_uart_clock_t;
 
 /**

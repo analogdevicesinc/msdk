@@ -69,6 +69,13 @@ int MXC_UART_Init(mxc_uart_regs_t *uart, unsigned int baud, mxc_uart_clock_t clo
         MXC_SYS_ClockEnable(MXC_SYS_PERIPH_CLOCK_UART2);
         break;
 
+    case 3:
+        MXC_GPIO_Config(&gpio_cfg_uart3);
+        MXC_SYS_ClockEnable(MXC_SYS_PERIPH_CLOCK_UART3);
+        MXC_MCR->lppioctrl |= MXC_F_MCR_LPPIOCTRL_LPUART0_RX | MXC_F_MCR_LPPIOCTRL_LPUART0_TX |
+                              MXC_F_MCR_LPPIOCTRL_LPUART0_RTS | MXC_F_MCR_LPPIOCTRL_LPUART0_CTS;
+        break;
+
     default:
         return E_NOT_SUPPORTED;
     }
@@ -94,6 +101,13 @@ int MXC_UART_Shutdown(mxc_uart_regs_t *uart)
         MXC_SYS_ClockDisable(MXC_SYS_PERIPH_CLOCK_UART2);
         break;
 
+    case 3:
+        MXC_SYS_Reset_Periph(MXC_SYS_RESET_UART3);
+        MXC_SYS_ClockDisable(MXC_SYS_PERIPH_CLOCK_UART3);
+        MXC_MCR->lppioctrl &= ~(MXC_F_MCR_LPPIOCTRL_LPUART0_RX | MXC_F_MCR_LPPIOCTRL_LPUART0_TX |
+                                MXC_F_MCR_LPPIOCTRL_LPUART0_RTS | MXC_F_MCR_LPPIOCTRL_LPUART0_CTS);
+        break;
+
     default:
         return E_NOT_SUPPORTED;
     }
@@ -110,6 +124,7 @@ int MXC_UART_SetFrequency(mxc_uart_regs_t *uart, unsigned int baud, mxc_uart_clo
 {
     int freq;
     uint32_t clock_freq = 0;
+    uint8_t aon_clk_div;
 
     if (MXC_UART_GET_IDX(uart) < 0) {
         return E_BAD_PARAM;
@@ -124,6 +139,7 @@ int MXC_UART_SetFrequency(mxc_uart_regs_t *uart, unsigned int baud, mxc_uart_clo
         break;
     case MXC_UART_EXT_CLK:
         clock_freq = EXTCLK_FREQ;
+        break;
     case MXC_UART_IBRO_CLK:
         clock_freq = IBRO_FREQ;
         uart->ctrl |= MXC_F_UART_CTRL_FDM;
@@ -136,6 +152,21 @@ int MXC_UART_SetFrequency(mxc_uart_regs_t *uart, unsigned int baud, mxc_uart_clo
         break;
     case MXC_UART_ERFO_CLK:
         clock_freq = ERFO_FREQ;
+        break;
+    case MXC_UART_INRO_CLK:
+        clock_freq = INRO_FREQ;
+        uart->ctrl |= MXC_F_UART_CTRL_FDM;
+
+        if (baud > 2400) {
+            uart->osr = 0;
+        } else {
+            uart->osr = 1;
+        }
+        break;
+    case MXC_UART_AOD_CLK:
+        aon_clk_div = (MXC_GCR->pclkdiv & MXC_F_GCR_PCLKDIV_AON_CLKDIV) >>
+                      MXC_F_GCR_PCLKDIV_AON_CLKDIV_POS;
+        clock_freq = PeripheralClock / (4 * (1 << aon_clk_div));
         break;
     default:
         return E_BAD_PARAM;
@@ -212,6 +243,10 @@ int MXC_UART_SetFlowCtrl(mxc_uart_regs_t *uart, mxc_uart_flow_t flowCtrl, int rt
             MXC_GPIO_Config(&gpio_cfg_uart2_flow);
             break;
 
+        case 3:
+            MXC_GPIO_Config(&gpio_cfg_uart3_flow);
+            break;
+
         default:
             return E_BAD_PARAM;
         }
@@ -223,6 +258,10 @@ int MXC_UART_SetFlowCtrl(mxc_uart_regs_t *uart, mxc_uart_flow_t flowCtrl, int rt
 
         case 2:
             MXC_GPIO_Config(&gpio_cfg_uart2_flow_disable);
+            break;
+
+        case 3:
+            MXC_GPIO_Config(&gpio_cfg_uart3_flow_disable);
             break;
 
         default:
@@ -237,6 +276,21 @@ int MXC_UART_SetFlowCtrl(mxc_uart_regs_t *uart, mxc_uart_flow_t flowCtrl, int rt
 int MXC_UART_SetClockSource(mxc_uart_regs_t *uart, mxc_uart_clock_t clock)
 {
     uint8_t retval = E_NO_ERROR;
+
+    if (MXC_UART_GET_IDX(uart) == 3) {
+        switch (clock) {
+        case MXC_UART_AOD_CLK:
+            MXC_UART_RevB_SetClockSource((mxc_uart_revb_regs_t *)uart, 0);
+            break;
+        case MXC_UART_INRO_CLK:
+            MXC_UART_RevB_SetClockSource((mxc_uart_revb_regs_t *)uart, 3);
+            break;
+        default:
+            return E_BAD_PARAM;
+        }
+
+        return retval;
+    }
 
     if (MXC_UART_GET_IDX(uart) != 0 && MXC_UART_GET_IDX(uart) != 2) {
         return E_BAD_PARAM;
