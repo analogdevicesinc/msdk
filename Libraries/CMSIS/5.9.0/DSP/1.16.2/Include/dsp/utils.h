@@ -52,7 +52,7 @@ extern "C" {
 #endif
 
 #ifndef ARM_ROUND_UP
-#define ARM_ROUND_UP(N, S) ((((N) + (S)-1) / (S)) * (S))
+#define ARM_ROUND_UP(N, S) ((((N) + (S) - 1) / (S)) * (S))
 #endif
 
 /**

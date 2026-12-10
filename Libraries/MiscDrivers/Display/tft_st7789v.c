@@ -278,7 +278,7 @@ static void display_init(void)
         uint8_t msdelay;
         uint8_t argc;
         char *args;
-    } * pcmd, cmds[] = {
+    } *pcmd, cmds[] = {
         // FW reset
         { 0x01, 10, 0, NULL },
         // Display off

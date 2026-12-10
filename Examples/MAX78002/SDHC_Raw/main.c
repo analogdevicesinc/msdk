@@ -51,8 +51,8 @@
 
 /***** Globals *****/
 __attribute__((aligned(4))) uint8_t array[BLOCK_SIZE]; //Array to hold data read and written to card
-__attribute__((aligned(4)))
-uint8_t marray[BLOCK_SIZE * MULTI_BLOCK_COUNT]; //Array to hold data read and written to card
+__attribute__((aligned(4))) uint8_t
+    marray[BLOCK_SIZE * MULTI_BLOCK_COUNT]; //Array to hold data read and written to card
 
 volatile int sdhc_flag = 1;
 mxc_gpio_cfg_t SDPowerEnablePin = { MXC_GPIO1, MXC_GPIO_PIN_12, MXC_GPIO_FUNC_OUT,

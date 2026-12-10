@@ -209,8 +209,8 @@ int main(void)
     __disable_irq();
 
     /* Get the file header */
-    fileHeader.fileLen = (uint32_t) * (uint32_t *)FLASH1_START;
-    fileHeader.fileCRC = (uint32_t) * (uint32_t *)(FLASH1_START + sizeof(uint32_t));
+    fileHeader.fileLen = (uint32_t)*(uint32_t *)FLASH1_START;
+    fileHeader.fileCRC = (uint32_t)*(uint32_t *)(FLASH1_START + sizeof(uint32_t));
 
     /* Check if FLASH1 is erased */
     if (fileHeader.fileLen == 0xFFFFFFFF) {

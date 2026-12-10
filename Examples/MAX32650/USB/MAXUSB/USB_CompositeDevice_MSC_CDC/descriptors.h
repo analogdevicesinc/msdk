@@ -45,18 +45,18 @@ MXC_USB_device_descriptor_t __attribute__((aligned(4))) composite_device_descrip
 };
 
 /* Device qualifier needed for high-speed operation */
-MXC_USB_device_qualifier_descriptor_t __attribute__((aligned(4)))
-composite_device_qualifier_descriptor = {
-    0x0A, /* bLength = 10                       */
-    0x06, /* bDescriptorType = Device Qualifier */
-    0x0200, /* bcdUSB USB spec rev (BCD)          */
-    0xEF, /* bDeviceClass = Unspecified         */
-    0x02, /* bDeviceSubClass                    */
-    0x01, /* bDeviceProtocol                    */
-    0x40, /* bMaxPacketSize0 is 64 bytes        */
-    0x01, /* bNumConfigurations                 */
-    0x00 /* Reserved, must be 0                */
-};
+MXC_USB_device_qualifier_descriptor_t
+    __attribute__((aligned(4))) composite_device_qualifier_descriptor = {
+        0x0A, /* bLength = 10                       */
+        0x06, /* bDescriptorType = Device Qualifier */
+        0x0200, /* bcdUSB USB spec rev (BCD)          */
+        0xEF, /* bDeviceClass = Unspecified         */
+        0x02, /* bDeviceSubClass                    */
+        0x01, /* bDeviceProtocol                    */
+        0x40, /* bMaxPacketSize0 is 64 bytes        */
+        0x01, /* bNumConfigurations                 */
+        0x00 /* Reserved, must be 0                */
+    };
 
 __attribute__((aligned(4))) struct __attribute__((packed)) {
     MXC_USB_configuration_descriptor_t config_descriptor;
@@ -86,7 +86,8 @@ composite_config_descriptor = {
         0x0062, /*  wTotalLength(L/H) = 98 bytes     */
         0x03, /*  bNumInterfaces                   */
         0x01, /*  bConfigurationValue              */
-        0x02, /*  iConfiguration                   */ ///
+        0x02,
+        /*  iConfiguration                   */ ///
         0xE0, /*  bmAttributes (bus-powered, remote wakeup) */
         0x01, /*  MaxPower is 100ma (units are 2ma/bit) */
     },
@@ -150,7 +151,8 @@ composite_config_descriptor = {
         0x05, /*  bFunctionalLength = 5           */
         0x24, /*  bDescriptorType                 */
         0x00, /*  bDescriptorSubtype              */
-        0x10, 0x01, /*  bcdCDC                          */
+        0x10,
+        0x01, /*  bcdCDC                          */
     },
     {
         /*  Call Management Descriptor */
@@ -308,7 +310,8 @@ composite_config_descriptor_hs = {
         0x05, /*  bFunctionalLength = 5           */
         0x24, /*  bDescriptorType                 */
         0x00, /*  bDescriptorSubtype              */
-        0x10, 0x01, /*  bcdCDC                          */
+        0x10,
+        0x01, /*  bcdCDC                          */
     },
     {
         /*  Call Management Descriptor */

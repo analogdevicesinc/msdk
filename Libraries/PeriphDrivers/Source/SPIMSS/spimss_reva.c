@@ -137,10 +137,10 @@ int MXC_SPIMSS_RevA_TransSetup(mxc_spimss_reva_regs_t *spi, spimss_reva_req_t *r
     int spi_num;
 
     spi->ctrl &= ~(MXC_F_SPIMSS_REVA_CTRL_ENABLE); // Make sure the Initiation
-        // of SPI Start is disabled.
+    // of SPI Start is disabled.
 
     spi->mode |= MXC_F_SPIMSS_REVA_MODE_TX_LJ; // Making sure data is left
-        // justified.
+    // justified.
 
     if ((req->tx_data == NULL) && (req->rx_data == NULL)) {
         return -1;
@@ -180,7 +180,7 @@ int MXC_SPIMSS_RevA_TransSetup(mxc_spimss_reva_regs_t *spi, spimss_reva_req_t *r
 
     // Setup the slave select
     spi->mode |= MXC_F_SPIMSS_REVA_MODE_SSV; // Assert a high on Slave Select,
-        // to get the line ready for active low later
+    // to get the line ready for active low later
 
     // Clear the TX and RX FIFO
     spi->dma |= (MXC_F_SPIMSS_REVA_DMA_TX_FIFO_CLR | MXC_F_SPIMSS_REVA_DMA_RX_FIFO_CLR);

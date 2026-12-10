@@ -40,7 +40,7 @@ the pin routing is board-specific.
 #define ORGN
 
 #define MSB(val) (((val) >> 8) & 0xFF)
-#define LSB(val) ((val)&0xFF)
+#define LSB(val) ((val) & 0xFF)
 
 #ifndef PRINTF_DEBUG
 #ifdef DEBUG

@@ -57,7 +57,7 @@
 
 /******************************* Useful Definitions *******************************/
 #define SET_BIT(cmd, bit) cmd |= (1 << bit)
-#define GET_BIT(cmd, bit) cmd &(1 << bit)
+#define GET_BIT(cmd, bit) cmd & (1 << bit)
 #define CLEAR_BIT(cmd, bit) cmd &= ~(1 << bit)
 
 /******************************* Globals *******************************/

@@ -18,8 +18,9 @@
  *
  ******************************************************************************/
 
-#define SWAP(x) \
-    (((x) >> 24) | (((x)&0x00FF0000) >> 8) | (((x)&0x0000FF00) << 8) | (((x)&0x000000FF) << 24))
+#define SWAP(x)                                                            \
+    (((x) >> 24) | (((x) & 0x00FF0000) >> 8) | (((x) & 0x0000FF00) << 8) | \
+     (((x) & 0x000000FF) << 24))
 
 typedef enum {
     ROM_A1_VERSION = 0x01000000,
@@ -117,8 +118,8 @@ int start_scpa_compare(unsigned int dest, unsigned int length, unsigned char *p_
 int start_scpa_erase(unsigned int dest, unsigned int length);
 
 int __attribute__((weak)) scpa_write(unsigned int dest, unsigned int length, unsigned char *p_src);
-int __attribute__((weak))
-scpa_compare(unsigned int dest, unsigned int length, unsigned char *p_src);
+int __attribute__((weak)) scpa_compare(unsigned int dest, unsigned int length,
+                                       unsigned char *p_src);
 int __attribute__((weak)) scpa_erase(unsigned int dest, unsigned int length);
 
 extern unsigned int __bss_start__;
@@ -159,8 +160,8 @@ const scpa_header_t scpa_header = {
         },
 };
 
-int __attribute__((section(".scpa_ops")))
-start_scpa_write(unsigned int dest, unsigned int length, unsigned char *p_src)
+int __attribute__((section(".scpa_ops"))) start_scpa_write(unsigned int dest, unsigned int length,
+                                                           unsigned char *p_src)
 {
     volatile unsigned int bss_size =
         (volatile unsigned int)&__bss_end__ - (volatile unsigned int)&__bss_start__;
@@ -175,8 +176,8 @@ start_scpa_write(unsigned int dest, unsigned int length, unsigned char *p_src)
     return scpa_write(dest, length, p_src);
 }
 
-int __attribute__((section(".scpa_ops")))
-start_scpa_compare(unsigned int dest, unsigned int length, unsigned char *p_src)
+int __attribute__((section(".scpa_ops"))) start_scpa_compare(unsigned int dest, unsigned int length,
+                                                             unsigned char *p_src)
 {
     volatile unsigned int bss_size =
         (volatile unsigned int)&__bss_end__ - (volatile unsigned int)&__bss_start__;
@@ -206,8 +207,8 @@ int __attribute__((section(".scpa_ops"))) start_scpa_erase(unsigned int dest, un
     return scpa_erase(dest, length);
 }
 
-int __attribute__((section(".scpa_ops")))
-scpa_write(unsigned int dest, unsigned int length, unsigned char *p_src)
+int __attribute__((section(".scpa_ops"))) scpa_write(unsigned int dest, unsigned int length,
+                                                     unsigned char *p_src)
 {
     (void)dest;
     (void)length;
@@ -215,8 +216,8 @@ scpa_write(unsigned int dest, unsigned int length, unsigned char *p_src)
     return 0;
 }
 
-int __attribute__((section(".scpa_ops")))
-scpa_compare(unsigned int dest, unsigned int length, unsigned char *p_src)
+int __attribute__((section(".scpa_ops"))) scpa_compare(unsigned int dest, unsigned int length,
+                                                       unsigned char *p_src)
 {
     (void)dest;
     (void)length;

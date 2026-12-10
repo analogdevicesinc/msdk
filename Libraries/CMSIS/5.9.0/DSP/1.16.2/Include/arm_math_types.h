@@ -278,7 +278,7 @@ extern "C" {
 #endif
 
 #if defined(ARM_DSP_CONFIG_TABLES)
-#error("-DARM_DSP_CONFIG_TABLES no more supported. Use the new initialization functions to let the linker optimize the code size.")
+#error ("-DARM_DSP_CONFIG_TABLES no more supported. Use the new initialization functions to let the linker optimize the code size.")
 #endif
 
 #ifdef __cplusplus

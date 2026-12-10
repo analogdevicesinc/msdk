@@ -455,8 +455,8 @@ typedef enum {
 
 /******************************************************************************/
 /*                                                               Bit Banding  */
-#define BITBAND(reg, bit)                                                               \
-    ((0xf0000000 & (uint32_t)(reg)) + 0x2000000 + (((uint32_t)(reg)&0x0fffffff) << 5) + \
+#define BITBAND(reg, bit)                                                                 \
+    ((0xf0000000 & (uint32_t)(reg)) + 0x2000000 + (((uint32_t)(reg) & 0x0fffffff) << 5) + \
      ((bit) << 2))
 
 #define MXC_CLRBIT(reg, bit) (*(volatile uint32_t *)BITBAND(reg, bit) = 0)

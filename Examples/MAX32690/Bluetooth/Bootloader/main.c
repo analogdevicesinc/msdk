@@ -243,7 +243,7 @@ int main(void)
         crc32((const void *)FLASH1_START, len, &crcResult);
 
         /* Check the calculated digest against what was received */
-        if (crcResult == (uint32_t) * (uint32_t *)(FLASH1_START + len)) {
+        if (crcResult == (uint32_t)*(uint32_t *)(FLASH1_START + len)) {
             /* Erase the destination pages */
             if (multiPageErase((uint8_t *)FLASH0_START, len) != E_NO_ERROR) {
                 /* Failed to erase pages */

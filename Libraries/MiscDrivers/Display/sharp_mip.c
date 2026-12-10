@@ -70,7 +70,7 @@
     (1 << 7) /* (M0) Mode flag : H -> update memory, L -> maintain memory */
 
 #define BUFIDX(x, y) (((x) >> 3) + ((y) * (2 + (dev->init_param.col >> 3))) + 2)
-#define PIXIDX(x) SHARP_MIP_REV_BYTE(1 << ((x)&7))
+#define PIXIDX(x) SHARP_MIP_REV_BYTE(1 << ((x) & 7))
 
 #define BIT_SET(a, b) (a |= b)
 #define BIT_CLEAR(a, b) (a &= ~b)

@@ -165,8 +165,7 @@ void SD_Init(void)
 
     if ((err = mount()) != FR_OK) {
         PR_INFO("Error opening SD Card: %s\n", FF_ERRORS[err]);
-        while (1)
-            ;
+        while (1);
     }
 
     PR_INFO("SD Card Opened\n");
@@ -179,8 +178,7 @@ uint32_t *read_weights_from_SD(void)
         FR_OK) {
         PR_INFO("ERROR reading file: %s\n", FF_ERRORS[err]);
         f_mount(NULL, "", 0);
-        while (1)
-            ;
+        while (1);
     }
 
     total_bytes += bytes_read;
@@ -202,8 +200,7 @@ int cnn_2_load_weights_from_SD(void)
     if ((err = f_open(&file, "weights_2.bin", FA_READ)) != FR_OK) {
         PR_INFO("ERROR opening file: %s\n", FF_ERRORS[err]);
         f_mount(NULL, "", 0);
-        while (1)
-            ;
+        while (1);
     }
 
     //PR_INFO("Opened file 'weights_2.bin'\n");
@@ -259,8 +256,7 @@ int cnn_2_load_weights_from_SD(void)
     if ((err = f_close(&file)) != FR_OK) {
         PR_INFO("ERROR closing file: %s\n", FF_ERRORS[err]);
         f_mount(NULL, "", 0);
-        while (1)
-            ;
+        while (1);
     }
 
     //PR_INFO("File Closed\n");
