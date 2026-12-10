@@ -116,6 +116,10 @@ void MXC_ADC_ClearFlags(uint32_t flags)
 
 int MXC_ADC_SetConversionSpeed(uint32_t hz)
 {
+    if (hz == 0) {
+        return E_BAD_PARAM;
+    }
+
     //check for overflow
     MXC_ASSERT(hz < ((uint32_t)((1U << 31) - 1) / 1024));
     uint32_t adc_clock_freq = 1024 * hz;
