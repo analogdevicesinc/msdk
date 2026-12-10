@@ -71,9 +71,9 @@ typedef enum {
     MXC_SYS_RESET1_I2C2 = (MXC_F_GCR_RST1_I2C2_POS + 32), /**< Reset */
     MXC_SYS_RESET1_I2S = (MXC_F_GCR_RST1_I2S_POS + 32), /**< Reset */
     /* LPGCR RESET Below this line we add 64 to separate LPGCR and GCR */
-    MXC_SYS_RESET_TMR4 = (MXC_F_MCR_RST_LPTMR0 + 64), /**< Reset TMR4 */
-    MXC_SYS_RESET_TMR5 = (MXC_F_MCR_RST_LPTMR1 + 64), /**< Reset TMR5 */
-    MXC_SYS_RESET_UART3 = (MXC_F_MCR_RST_LPUART0 + 64), /**< Reset UART3 */
+    MXC_SYS_RESET_TMR4 = (MXC_F_MCR_RST_LPTMR0_POS + 64), /**< Reset TMR4 */
+    MXC_SYS_RESET_TMR5 = (MXC_F_MCR_RST_LPTMR1_POS + 64), /**< Reset TMR5 */
+    MXC_SYS_RESET_UART3 = (MXC_F_MCR_RST_LPUART0_POS + 64), /**< Reset UART3 */
 } mxc_sys_reset_t;
 
 /** @brief System clock disable enumeration. Used in MXC_SYS_ClockDisable and MXC_SYS_ClockEnable functions */

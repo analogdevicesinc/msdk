@@ -380,8 +380,7 @@ static void run_cnn_2(int x_offset, int y_offset)
             number = 0x00FFFFFF & ((((uint8_t)b) << 16) | (((uint8_t)g) << 8) | ((uint8_t)r));
             // Loading data into the CNN fifo
             // Remove the following line if there is no risk that the source would overrun the FIFO:
-            while (((*((volatile uint32_t *)0x50000004) & 1)) != 0)
-                ; // Wait for FIFO 0
+            while (((*((volatile uint32_t *)0x50000004) & 1)) != 0); // Wait for FIFO 0
 
             *((volatile uint32_t *)0x50000008) = number; // Write FIFO 0
         }
@@ -408,8 +407,7 @@ static void run_cnn_2(int x_offset, int y_offset)
             number = 0x00FFFFFF & ((((uint8_t)b) << 16) | (((uint8_t)g) << 8) | ((uint8_t)r));
             // Loading data into the CNN fifo
             // Remove the following line if there is no risk that the source would overrun the FIFO:
-            while (((*((volatile uint32_t *)0x50000004) & 1)) != 0)
-                ; // Wait for FIFO 0
+            while (((*((volatile uint32_t *)0x50000004) & 1)) != 0); // Wait for FIFO 0
 
             *((volatile uint32_t *)0x50000008) = number; // Write FIFO 0
         }
@@ -545,8 +543,7 @@ static void run_cnn_2(int x_offset, int y_offset)
 
     cnn_3_start(); // Start CNN_3
 
-    while (cnn_time == 0)
-        ;
+    while (cnn_time == 0);
     //    MXC_LP_EnterSleepMode(); // Wait for CNN_3, but not sleep, ISR can't catch it otherwise
 
     MXC_GCR->pclkdiv =

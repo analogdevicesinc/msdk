@@ -45,18 +45,18 @@ MXC_USB_device_descriptor_t __attribute__((aligned(4))) composite_device_descrip
 };
 
 /* Device qualifier needed for high-speed operation */
-MXC_USB_device_qualifier_descriptor_t __attribute__((aligned(4)))
-composite_device_qualifier_descriptor = {
-    0x0A, /* bLength = 10                       */
-    0x01, /* bDescriptorType = Device Qualifier */
-    0x0200, /* bcdUSB USB spec rev (BCD)          */
-    0x00, /* bDeviceClass = Unspecified         */
-    0x00, /* bDeviceSubClass                    */
-    0x00, /* bDeviceProtocol                    */
-    0x40, /* bMaxPacketSize0 is 64 bytes        */
-    0x01, /* bNumConfigurations                 */
-    0x00 /* Reserved, must be 0                */
-};
+MXC_USB_device_qualifier_descriptor_t
+    __attribute__((aligned(4))) composite_device_qualifier_descriptor = {
+        0x0A, /* bLength = 10                       */
+        0x01, /* bDescriptorType = Device Qualifier */
+        0x0200, /* bcdUSB USB spec rev (BCD)          */
+        0x00, /* bDeviceClass = Unspecified         */
+        0x00, /* bDeviceSubClass                    */
+        0x00, /* bDeviceProtocol                    */
+        0x40, /* bMaxPacketSize0 is 64 bytes        */
+        0x01, /* bNumConfigurations                 */
+        0x00 /* Reserved, must be 0                */
+    };
 
 __attribute__((aligned(4))) struct __attribute__((packed)) {
     MXC_USB_configuration_descriptor_t config_descriptor;

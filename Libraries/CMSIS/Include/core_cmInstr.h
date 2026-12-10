@@ -129,10 +129,8 @@ __attribute__((section(".rev16_text"))) __STATIC_INLINE __ASM uint32_t __REV16(u
     \return               Reversed value
  */
 #ifndef __NO_EMBEDDED_ASM
-__attribute__((section(".revsh_text"))) __STATIC_INLINE __ASM int32_t __REVSH(int32_t value)
-{
-    revsh r0, r0 bx lr
-}
+__attribute__((section(".revsh_text")))
+__STATIC_INLINE __ASM int32_t __REVSH(int32_t value){ revsh r0, r0 bx lr }
 #endif
 
 /** \brief  Rotate Right in unsigned value (32 bit)
@@ -570,7 +568,7 @@ __attribute__((always_inline)) __STATIC_INLINE uint32_t __STREXW(uint32_t value,
  */
 __attribute__((always_inline)) __STATIC_INLINE void __CLREX(void)
 {
-    __ASM volatile("clrex" ::: "memory");
+    __ASM volatile("clrex" :: : "memory");
 }
 
 /** \brief  Signed Saturate

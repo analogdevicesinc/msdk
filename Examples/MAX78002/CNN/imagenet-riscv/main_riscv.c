@@ -38,8 +38,7 @@ volatile uint32_t cnn_time; // Stopwatch
 void fail(void)
 {
     printf("\n*** FAIL ***\n\n");
-    while (1)
-        ;
+    while (1);
 }
 
 // 3-channel 112x112 data input (37632 bytes total / 12544 bytes per channel):

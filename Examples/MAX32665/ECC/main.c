@@ -123,7 +123,7 @@ int main(void)
     for (i = MXC_SRAM_MEM_BASE; i < ramTop - sizeof(uint32_t); i += sizeof(uint32_t)) {
         cursor = (uint32_t *)i;
         // Force a read of the location.
-        (volatile uint32_t) * cursor;
+        (volatile uint32_t)*cursor;
 
         if (eccFlag) {
             break;

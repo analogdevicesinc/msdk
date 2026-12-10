@@ -269,7 +269,7 @@ int MXC_TS_Init(mxc_spi_regs_t *ts_spi, int ss_idx, mxc_gpio_cfg_t *int_pin,
     static const struct {
         uint8_t cmd;
         uint8_t arg;
-    } * pcmd, cmds[] = {
+    } *pcmd, cmds[] = {
         { SYS_CTRL2, 0x00 }, // enable clocks
         { TSC_CTRL, 0x03 }, // no tracking, X,Y acquisition, enable TSC
         { INT_EN, 0x02 }, // interrupt on FIFO >= threshold

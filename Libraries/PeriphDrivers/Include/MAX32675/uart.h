@@ -83,6 +83,9 @@ typedef enum {
     /*8M (IBRO) and 32M (EFRO) clocks can be used for UARTs 0 and 2*/
     MXC_UART_IBRO_CLK = 2,
     MXC_UART_ERFO_CLK = 3,
+    /*INRO and AOD clocks can only be used for UART3 (LPUART0)*/
+    MXC_UART_INRO_CLK = 4,
+    MXC_UART_AOD_CLK = 5,
 } mxc_uart_clock_t;
 
 /**
@@ -111,13 +114,13 @@ typedef void (*mxc_uart_dma_complete_cb_t)(mxc_uart_req_t *req, int num, int res
 struct _mxc_uart_req_t {
     mxc_uart_regs_t *uart; ///<Point to UART registers
     const uint8_t *txData; ///< Buffer containing transmit data. For character sizes
-        ///< < 8 bits, pad the MSB of each byte with zeros. For
-        ///< character sizes > 8 bits, use two bytes per character
-        ///< and pad the MSB of the upper byte with zeros
+    ///< < 8 bits, pad the MSB of each byte with zeros. For
+    ///< character sizes > 8 bits, use two bytes per character
+    ///< and pad the MSB of the upper byte with zeros
     uint8_t *rxData; ///< Buffer to store received data For character sizes
-        ///< < 8 bits, pad the MSB of each byte with zeros. For
-        ///< character sizes > 8 bits, use two bytes per character
-        ///< and pad the MSB of the upper byte with zeros
+    ///< < 8 bits, pad the MSB of each byte with zeros. For
+    ///< character sizes > 8 bits, use two bytes per character
+    ///< and pad the MSB of the upper byte with zeros
     uint32_t txLen; ///< Number of bytes to be sent from txData
     uint32_t rxLen; ///< Number of bytes to be stored in rxData
     volatile uint32_t txCnt; ///< Number of bytes actually transmitted from txData

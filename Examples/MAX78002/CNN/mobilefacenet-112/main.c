@@ -50,8 +50,7 @@ volatile uint32_t cnn_time; // Stopwatch
 void fail(void)
 {
     printf("\n*** FAIL ***\n\n");
-    while (1)
-        ;
+    while (1);
 }
 
 // Data input: HWC 3x112x112 (37632 bytes total / 12544 bytes per channel):
@@ -65,8 +64,7 @@ void load_input(void)
 
     for (i = 0; i < 12544; i++) {
         // Remove the following line if there is no risk that the source would overrun the FIFO:
-        while (((*((volatile uint32_t *)0x50000004) & 1)) != 0)
-            ; // Wait for FIFO 0
+        while (((*((volatile uint32_t *)0x50000004) & 1)) != 0); // Wait for FIFO 0
         *((volatile uint32_t *)0x50000008) = *in0++; // Write FIFO 0
     }
 }

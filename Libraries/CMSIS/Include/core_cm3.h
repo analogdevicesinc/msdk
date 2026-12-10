@@ -1398,7 +1398,7 @@ __STATIC_INLINE uint32_t NVIC_GetPriorityGrouping(void)
  */
 __STATIC_INLINE void NVIC_EnableIRQ(IRQn_Type IRQn)
 {
-    NVIC->ISER[((uint32_t)(IRQn) >> 5)] = (1 << ((uint32_t)(IRQn)&0x1F)); /* enable interrupt */
+    NVIC->ISER[((uint32_t)(IRQn) >> 5)] = (1 << ((uint32_t)(IRQn) & 0x1F)); /* enable interrupt */
 }
 
 /** \brief  Disable External Interrupt
@@ -1409,7 +1409,7 @@ __STATIC_INLINE void NVIC_EnableIRQ(IRQn_Type IRQn)
  */
 __STATIC_INLINE void NVIC_DisableIRQ(IRQn_Type IRQn)
 {
-    NVIC->ICER[((uint32_t)(IRQn) >> 5)] = (1 << ((uint32_t)(IRQn)&0x1F)); /* disable interrupt */
+    NVIC->ICER[((uint32_t)(IRQn) >> 5)] = (1 << ((uint32_t)(IRQn) & 0x1F)); /* disable interrupt */
 }
 
 /** \brief  Get Pending Interrupt
@@ -1424,7 +1424,7 @@ __STATIC_INLINE void NVIC_DisableIRQ(IRQn_Type IRQn)
  */
 __STATIC_INLINE uint32_t NVIC_GetPendingIRQ(IRQn_Type IRQn)
 {
-    return ((uint32_t)((NVIC->ISPR[(uint32_t)(IRQn) >> 5] & (1 << ((uint32_t)(IRQn)&0x1F))) ?
+    return ((uint32_t)((NVIC->ISPR[(uint32_t)(IRQn) >> 5] & (1 << ((uint32_t)(IRQn) & 0x1F))) ?
                            1 :
                            0)); /* Return 1 if pending else 0 */
 }
@@ -1438,7 +1438,7 @@ __STATIC_INLINE uint32_t NVIC_GetPendingIRQ(IRQn_Type IRQn)
 __STATIC_INLINE void NVIC_SetPendingIRQ(IRQn_Type IRQn)
 {
     NVIC->ISPR[((uint32_t)(IRQn) >> 5)] =
-        (1 << ((uint32_t)(IRQn)&0x1F)); /* set interrupt pending */
+        (1 << ((uint32_t)(IRQn) & 0x1F)); /* set interrupt pending */
 }
 
 /** \brief  Clear Pending Interrupt
@@ -1450,7 +1450,7 @@ __STATIC_INLINE void NVIC_SetPendingIRQ(IRQn_Type IRQn)
 __STATIC_INLINE void NVIC_ClearPendingIRQ(IRQn_Type IRQn)
 {
     NVIC->ICPR[((uint32_t)(IRQn) >> 5)] =
-        (1 << ((uint32_t)(IRQn)&0x1F)); /* Clear pending interrupt */
+        (1 << ((uint32_t)(IRQn) & 0x1F)); /* Clear pending interrupt */
 }
 
 /** \brief  Get Active Interrupt
@@ -1464,7 +1464,7 @@ __STATIC_INLINE void NVIC_ClearPendingIRQ(IRQn_Type IRQn)
  */
 __STATIC_INLINE uint32_t NVIC_GetActive(IRQn_Type IRQn)
 {
-    return ((uint32_t)((NVIC->IABR[(uint32_t)(IRQn) >> 5] & (1 << ((uint32_t)(IRQn)&0x1F))) ?
+    return ((uint32_t)((NVIC->IABR[(uint32_t)(IRQn) >> 5] & (1 << ((uint32_t)(IRQn) & 0x1F))) ?
                            1 :
                            0)); /* Return 1 if active else 0 */
 }
@@ -1481,7 +1481,7 @@ __STATIC_INLINE uint32_t NVIC_GetActive(IRQn_Type IRQn)
 __STATIC_INLINE void NVIC_SetPriority(IRQn_Type IRQn, uint32_t priority)
 {
     if (IRQn < 0) {
-        SCB->SHP[((uint32_t)(IRQn)&0xF) - 4] = ((priority << (8 - __NVIC_PRIO_BITS)) & 0xff);
+        SCB->SHP[((uint32_t)(IRQn) & 0xF) - 4] = ((priority << (8 - __NVIC_PRIO_BITS)) & 0xff);
     } /* set Priority for Cortex-M  System Interrupts */
     else {
         NVIC->IP[(uint32_t)(IRQn)] = ((priority << (8 - __NVIC_PRIO_BITS)) & 0xff);
@@ -1502,7 +1502,7 @@ __STATIC_INLINE void NVIC_SetPriority(IRQn_Type IRQn, uint32_t priority)
 __STATIC_INLINE uint32_t NVIC_GetPriority(IRQn_Type IRQn)
 {
     if (IRQn < 0) {
-        return ((uint32_t)(SCB->SHP[((uint32_t)(IRQn)&0xF) - 4] >> (8 - __NVIC_PRIO_BITS)));
+        return ((uint32_t)(SCB->SHP[((uint32_t)(IRQn) & 0xF) - 4] >> (8 - __NVIC_PRIO_BITS)));
     } /* get priority for Cortex-M  system interrupts */
     else {
         return ((uint32_t)(NVIC->IP[(uint32_t)(IRQn)] >> (8 - __NVIC_PRIO_BITS)));
@@ -1576,8 +1576,7 @@ __STATIC_INLINE void NVIC_SystemReset(void)
     SCB->AIRCR = ((0x5FA << SCB_AIRCR_VECTKEY_Pos) | (SCB->AIRCR & SCB_AIRCR_PRIGROUP_Msk) |
                   SCB_AIRCR_SYSRESETREQ_Msk); /* Keep priority group unchanged */
     __DSB(); /* Ensure completion of memory access */
-    while (1)
-        ; /* wait until reset */
+    while (1); /* wait until reset */
 }
 
 /*@} end of CMSIS_Core_NVICFunctions */
@@ -1651,8 +1650,7 @@ __STATIC_INLINE uint32_t ITM_SendChar(uint32_t ch)
     if ((ITM->TCR & ITM_TCR_ITMENA_Msk) && /* ITM enabled */
         (ITM->TER & (1UL << 0))) /* ITM Port #0 enabled */
     {
-        while (ITM->PORT[0].u32 == 0)
-            ;
+        while (ITM->PORT[0].u32 == 0);
         ITM->PORT[0].u8 = (uint8_t)ch;
     }
     return (ch);

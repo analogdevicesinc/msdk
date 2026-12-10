@@ -175,14 +175,10 @@ int cnn_3_init(void)
     *((volatile uint32_t *)0x5200000c) = 0x00001880; // Clear registers
     *((volatile uint32_t *)0x5300000c) = 0x00001880; // Clear registers
     *((volatile uint32_t *)0x5400000c) = 0x00001880; // Clear registers
-    while ((*((volatile uint32_t *)0x5100000c) & 0x2000000) != 0x2000000)
-        ; // Wait for clear
-    while ((*((volatile uint32_t *)0x5200000c) & 0x2000000) != 0x2000000)
-        ; // Wait for clear
-    while ((*((volatile uint32_t *)0x5300000c) & 0x2000000) != 0x2000000)
-        ; // Wait for clear
-    while ((*((volatile uint32_t *)0x5400000c) & 0x2000000) != 0x2000000)
-        ; // Wait for clear
+    while ((*((volatile uint32_t *)0x5100000c) & 0x2000000) != 0x2000000); // Wait for clear
+    while ((*((volatile uint32_t *)0x5200000c) & 0x2000000) != 0x2000000); // Wait for clear
+    while ((*((volatile uint32_t *)0x5300000c) & 0x2000000) != 0x2000000); // Wait for clear
+    while ((*((volatile uint32_t *)0x5400000c) & 0x2000000) != 0x2000000); // Wait for clear
     *((volatile uint32_t *)0x5100000c) = 0x00000000; // Reset BIST
     *((volatile uint32_t *)0x5200000c) = 0x00000000; // Reset BIST
     *((volatile uint32_t *)0x5300000c) = 0x00000000; // Reset BIST
@@ -891,8 +887,8 @@ int cnn_3_enable(uint32_t clock_source, uint32_t clock_divider)
     MXC_GCFR->reg3 = 0x0; // Reset
 
     if (clock_source == MXC_S_GCR_PCLKDIV_CNNCLKSEL_IPLL)
-        while ((MXC_GCR->ipll_ctrl & MXC_F_GCR_IPLL_CTRL_RDY) != MXC_F_GCR_IPLL_CTRL_RDY)
-            ; // Wait for PLL
+        while ((MXC_GCR->ipll_ctrl & MXC_F_GCR_IPLL_CTRL_RDY) !=
+               MXC_F_GCR_IPLL_CTRL_RDY); // Wait for PLL
 
     MXC_GCR->pclkdiv =
         (MXC_GCR->pclkdiv & ~(MXC_F_GCR_PCLKDIV_CNNCLKDIV | MXC_F_GCR_PCLKDIV_CNNCLKSEL)) |

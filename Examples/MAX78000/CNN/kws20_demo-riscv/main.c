@@ -135,7 +135,7 @@ int main(void)
     MXC_GCR->pclkdis1 &= ~MXC_F_GCR_PCLKDIS1_CPU1; // Enable RISC-V clock
 
     mail_box[MAILBOX_SIZE - 1] = 0; // set it to zero to show it is clear
-        //  printf("mailbox ARM: %x\n",&mail_box[0]);
+    //  printf("mailbox ARM: %x\n",&mail_box[0]);
 
     while (1) {
 #ifdef TFT_ENABLE

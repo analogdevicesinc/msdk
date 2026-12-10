@@ -171,10 +171,10 @@ __attribute__((aligned(4))) uint8_t prod_id_desc[] = {
 };
 
 /* Not currently used (see device descriptor), but could be enabled if desired */
-__attribute__((aligned(4)))
-uint8_t serial_id_desc[] = { 26, /* bLength */
-                             0x03, /* bDescriptorType */
-                             '0',  0, '0', 0, '0', 0, '0', 0, '0', 0, '0', 0,
-                             '0',  0, '0', 0, '0', 0, '0', 0, '0', 0, '1', 0 };
+__attribute__((aligned(4))) uint8_t serial_id_desc[] = { 26, /* bLength */
+                                                         0x03, /* bDescriptorType */
+                                                         '0',  0, '0', 0, '0', 0, '0', 0,
+                                                         '0',  0, '0', 0, '0', 0, '0', 0,
+                                                         '0',  0, '0', 0, '0', 0, '1', 0 };
 
 #endif // EXAMPLES_MAX32650_USB_MAXUSB_USB_MASSSTORAGE_DESCRIPTORS_H_

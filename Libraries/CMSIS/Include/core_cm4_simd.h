@@ -532,20 +532,18 @@ __attribute__((always_inline)) __STATIC_INLINE uint32_t __SMLADX(uint32_t op1, u
 #define __SMLALD(ARG1, ARG2, ARG3)                                                                \
     ({                                                                                            \
         uint32_t __ARG1 = (ARG1), __ARG2 = (ARG2), __ARG3_H = (uint32_t)((uint64_t)(ARG3) >> 32), \
-                 __ARG3_L = (uint32_t)((uint64_t)(ARG3)&0xFFFFFFFFUL);                            \
-        __ASM volatile("smlald %0, %1, %2, %3"                                                    \
-                       : "=r"(__ARG3_L), "=r"(__ARG3_H)                                           \
-                       : "r"(__ARG1), "r"(__ARG2), "0"(__ARG3_L), "1"(__ARG3_H));                 \
+                 __ARG3_L = (uint32_t)((uint64_t)(ARG3) & 0xFFFFFFFFUL);                          \
+        __ASM volatile("smlald %0, %1, %2, %3" : "=r"(__ARG3_L), "=r"(__ARG3_H) : "r"(__ARG1),    \
+                       "r"(__ARG2), "0"(__ARG3_L), "1"(__ARG3_H));                                \
         (uint64_t)(((uint64_t)__ARG3_H << 32) | __ARG3_L);                                        \
     })
 
 #define __SMLALDX(ARG1, ARG2, ARG3)                                                               \
     ({                                                                                            \
         uint32_t __ARG1 = (ARG1), __ARG2 = (ARG2), __ARG3_H = (uint32_t)((uint64_t)(ARG3) >> 32), \
-                 __ARG3_L = (uint32_t)((uint64_t)(ARG3)&0xFFFFFFFFUL);                            \
-        __ASM volatile("smlaldx %0, %1, %2, %3"                                                   \
-                       : "=r"(__ARG3_L), "=r"(__ARG3_H)                                           \
-                       : "r"(__ARG1), "r"(__ARG2), "0"(__ARG3_L), "1"(__ARG3_H));                 \
+                 __ARG3_L = (uint32_t)((uint64_t)(ARG3) & 0xFFFFFFFFUL);                          \
+        __ASM volatile("smlaldx %0, %1, %2, %3" : "=r"(__ARG3_L), "=r"(__ARG3_H) : "r"(__ARG1),   \
+                       "r"(__ARG2), "0"(__ARG3_L), "1"(__ARG3_H));                                \
         (uint64_t)(((uint64_t)__ARG3_H << 32) | __ARG3_L);                                        \
     })
 
@@ -583,24 +581,22 @@ __attribute__((always_inline)) __STATIC_INLINE uint32_t __SMLSDX(uint32_t op1, u
     return (result);
 }
 
-#define __SMLSLD(ARG1, ARG2, ARG3)                                                      \
-    ({                                                                                  \
-        uint32_t __ARG1 = (ARG1), __ARG2 = (ARG2), __ARG3_H = (uint32_t)((ARG3) >> 32), \
-                 __ARG3_L = (uint32_t)((ARG3)&0xFFFFFFFFUL);                            \
-        __ASM volatile("smlsld %0, %1, %2, %3"                                          \
-                       : "=r"(__ARG3_L), "=r"(__ARG3_H)                                 \
-                       : "r"(__ARG1), "r"(__ARG2), "0"(__ARG3_L), "1"(__ARG3_H));       \
-        (uint64_t)(((uint64_t)__ARG3_H << 32) | __ARG3_L);                              \
+#define __SMLSLD(ARG1, ARG2, ARG3)                                                             \
+    ({                                                                                         \
+        uint32_t __ARG1 = (ARG1), __ARG2 = (ARG2), __ARG3_H = (uint32_t)((ARG3) >> 32),        \
+                 __ARG3_L = (uint32_t)((ARG3) & 0xFFFFFFFFUL);                                 \
+        __ASM volatile("smlsld %0, %1, %2, %3" : "=r"(__ARG3_L), "=r"(__ARG3_H) : "r"(__ARG1), \
+                       "r"(__ARG2), "0"(__ARG3_L), "1"(__ARG3_H));                             \
+        (uint64_t)(((uint64_t)__ARG3_H << 32) | __ARG3_L);                                     \
     })
 
-#define __SMLSLDX(ARG1, ARG2, ARG3)                                                     \
-    ({                                                                                  \
-        uint32_t __ARG1 = (ARG1), __ARG2 = (ARG2), __ARG3_H = (uint32_t)((ARG3) >> 32), \
-                 __ARG3_L = (uint32_t)((ARG3)&0xFFFFFFFFUL);                            \
-        __ASM volatile("smlsldx %0, %1, %2, %3"                                         \
-                       : "=r"(__ARG3_L), "=r"(__ARG3_H)                                 \
-                       : "r"(__ARG1), "r"(__ARG2), "0"(__ARG3_L), "1"(__ARG3_H));       \
-        (uint64_t)(((uint64_t)__ARG3_H << 32) | __ARG3_L);                              \
+#define __SMLSLDX(ARG1, ARG2, ARG3)                                                             \
+    ({                                                                                          \
+        uint32_t __ARG1 = (ARG1), __ARG2 = (ARG2), __ARG3_H = (uint32_t)((ARG3) >> 32),         \
+                 __ARG3_L = (uint32_t)((ARG3) & 0xFFFFFFFFUL);                                  \
+        __ASM volatile("smlsldx %0, %1, %2, %3" : "=r"(__ARG3_L), "=r"(__ARG3_H) : "r"(__ARG1), \
+                       "r"(__ARG2), "0"(__ARG3_L), "1"(__ARG3_H));                              \
+        (uint64_t)(((uint64_t)__ARG3_H << 32) | __ARG3_L);                                      \
     })
 
 __attribute__((always_inline)) __STATIC_INLINE uint32_t __SEL(uint32_t op1, uint32_t op2)

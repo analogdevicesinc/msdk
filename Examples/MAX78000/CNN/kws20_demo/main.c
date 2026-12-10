@@ -518,7 +518,7 @@ int main(void)
 
 #ifdef ENABLE_SILENCE_DETECTION // disable to start collecting data immediately.
 
-            /* Display average envelope as a bar */
+        /* Display average envelope as a bar */
 #ifdef ENABLE_PRINT_ENVELOPE
         PR_DEBUG("%.6d|", sampleCounter);
 

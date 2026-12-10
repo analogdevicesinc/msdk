@@ -112,7 +112,8 @@ config_descriptor = {
         0x05, /*  bFunctionalLength = 5           */
         0x24, /*  bDescriptorType                 */
         0x00, /*  bDescriptorSubtype              */
-        0x10, 0x01, /*  bcdCDC                          */
+        0x10,
+        0x01, /*  bcdCDC                          */
     },
     {
         /*  Call Management Descriptor */
@@ -222,7 +223,8 @@ config_descriptor_hs = {
         0x05, /*  bFunctionalLength = 5           */
         0x24, /*  bDescriptorType                 */
         0x00, /*  bDescriptorSubtype              */
-        0x10, 0x01, /*  bcdCDC                          */
+        0x10,
+        0x01, /*  bcdCDC                          */
     },
     {
         /*  Call Management Descriptor */

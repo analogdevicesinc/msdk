@@ -317,12 +317,12 @@ void read_db(Person *p)
     p->name[0] = (first_info >> 24) & 0xFF;
     p->name[1] = (first_info >> 16) & 0xFF;
     p->name[2] = (first_info >> 8) & 0xFF;
-    p->name[3] = (first_info)&0xFF;
+    p->name[3] = (first_info) & 0xFF;
     p->name[4] = (second_info >> 24) & 0xFF;
     p->name[5] = (second_info >> 16) & 0xFF;
     p->name[6] = '\0';
     p->id = (second_info >> 4) & 0xFFF;
-    p->embeddings_count = (second_info)&0xF;
+    p->embeddings_count = (second_info) & 0xF;
 }
 
 void init_cnn_from_flash()

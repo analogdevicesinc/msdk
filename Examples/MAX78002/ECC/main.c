@@ -88,11 +88,11 @@ int main(void)
 
     for (i = MXC_SRAM_MEM_BASE; i < ramTop - sizeof(uint32_t); i += sizeof(uint32_t)) {
         cursor = (uint32_t *)i;
-        (volatile uint32_t) * cursor; // Force a read of the memory
+        (volatile uint32_t)*cursor; // Force a read of the memory
 
         if (eccFlag) {
             // Try to fix the error.
-            *cursor = (volatile uint32_t) * cursor;
+            *cursor = (volatile uint32_t)*cursor;
             eccFlag = 0;
         }
     }
@@ -102,7 +102,7 @@ int main(void)
 
     for (i = MXC_SRAM_MEM_BASE; i < ramTop - sizeof(uint32_t); i += sizeof(uint32_t)) {
         cursor = (uint32_t *)i;
-        (volatile uint32_t) * cursor; // Force a read of the memory
+        (volatile uint32_t)*cursor; // Force a read of the memory
 
         if (eccFlag) {
             break;

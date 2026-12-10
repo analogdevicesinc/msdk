@@ -239,7 +239,7 @@ static inline int Wrap_MXC_UART_Init(mxc_uart_regs_t *uart)
 {
     int ret;
 
-#if defined(CONFIG_SOC_MAX32670) || defined(CONFIG_SOC_MAX32672)
+#if defined(CONFIG_SOC_MAX32670) || defined(CONFIG_SOC_MAX32672) || defined(CONFIG_SOC_MAX32675)
     /* LPUART0 (UART3) requires MCR LPPIOCTRL register configuration
      * to route LP peripheral IO signals to the GPIO pins.
      */
@@ -284,9 +284,12 @@ static inline mxc_uart_clock_t wrap_get_clock_source_instance(int clock_source)
         clk_src = MXC_UART_ERTCO_CLK;
         break;
 #endif
-#if defined(CONFIG_SOC_MAX32670) || defined(CONFIG_SOC_MAX32672)
+#if defined(CONFIG_SOC_MAX32670) || defined(CONFIG_SOC_MAX32672) || defined(CONFIG_SOC_MAX32675)
     case 5: // ADI_MAX32_PRPH_CLK_SRC_INRO
         clk_src = MXC_UART_INRO_CLK;
+        break;
+    case 11: // ADI_MAX32_PRPH_CLK_SRC_AOD
+        clk_src = MXC_UART_AOD_CLK;
         break;
 #endif
     default:
