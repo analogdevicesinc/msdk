@@ -34,20 +34,20 @@ The Console UART of the device will output these messages:
 
 ```
 *************** Flash Control CLI Example ***************
+
 This example demonstrates the CLI commands feature of FreeRTOS, various features
 of the Flash Controller (page erase and write), and how to use the CTB to
 compute the CRC value of an array. Enter commands in the terminal window.
+
 Note:
 The flash ECC operates on 128-bit words. If ECC is enabled (on default enabled),
-flash writes must be completed 128 bits at a time.
+flash writes must be completed 128 bits at a time and 128-bit aligned.
 This example uses MXC_FLC_Write128 so it will operate correctly when ECC is enabled.
-
 
 Starting FreeRTOS scheduler.
 
 Enter 'help' to view a list of available commands.
 cmd> help
-help
 
 help:
  Lists all the registered commands
@@ -57,9 +57,9 @@ erase:
  Erases page in flash being operated on
 
 write <word offset> <text>:
- Writes text string to flash starting at the 32-bit word in the flash page
- specified by "word offset" (e.g. word offset=3 -> address offset=0xC,
- word offset=4 -> address offset=0x10)
+ Writes text string to flash starting at the 128-bit word in the flash page
+ specified by "word offset" (e.g. word offset=4 -> address offset=0x10,
+ word offset=8 -> address offset=0x20)
 
 read <word offset> <number of letters>:
  Reads text from flash starting at the 32-bit word in the flash page
@@ -70,41 +70,36 @@ crc:
  Calculates CRC of entire flash page
 
 cmd> erase
-erase
 Success
 
 cmd> crc
-crc
-CRC: 0x4BD6CBCA
+CRC: 0xD3BC39DD
 
-cmd> write 19 DEADBEEF
-write 19 DEADBEEF
+cmd> write 16 DEADBEEF
+Write addr 0x1007E040: D
+Write addr 0x1007E044: E
+Write addr 0x1007E048: A
 Write addr 0x1007E04C: D
-Write addr 0x1007E050: E
-Write addr 0x1007E054: A
-Write addr 0x1007E058: D
-Write addr 0x1007E05C: B
-Write addr 0x1007E060: E
+Write addr 0x1007E060: B
 Write addr 0x1007E064: E
-Write addr 0x1007E068: F
+Write addr 0x1007E068: E
+Write addr 0x1007E06C: F
 Success
 
-cmd> read 19 8
-read 19 8
+cmd> read 16 8
+Read addr 0x1007E040: D
+Read addr 0x1007E044: E
+Read addr 0x1007E048: A
 Read addr 0x1007E04C: D
-Read addr 0x1007E050: E
-Read addr 0x1007E054: A
-Read addr 0x1007E058: D
-Read addr 0x1007E05C: B
-Read addr 0x1007E060: E
-Read addr 0x1007E064: E
-Read addr 0x1007E068: F
+Read addr 0x1007E050: B
+Read addr 0x1007E054: E
+Read addr 0x1007E058: E
+Read addr 0x1007E05C: F
 Success:
 DEADBEEF
 
 cmd> crc
-crc
-CRC: 0x540FE1C5
+CRC: 0xF9510EC1
 
 cmd>
 ```
