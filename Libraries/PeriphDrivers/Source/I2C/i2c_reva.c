@@ -1344,8 +1344,8 @@ int MXC_I2C_RevA_SlaveTransactionAsync(mxc_i2c_reva_regs_t *i2c,
                        MXC_I2C_REVA_INTFL1_MASK); // Clear all I2C Interrupts
     MXC_I2C_ClearTXFIFO((mxc_i2c_regs_t *)i2c);
     MXC_I2C_ClearRXFIFO((mxc_i2c_regs_t *)i2c);
-    MXC_I2C_SetTXThreshold((mxc_i2c_regs_t *)i2c, 1); // set TX threshold to 2 bytes
-    MXC_I2C_SetRXThreshold((mxc_i2c_regs_t *)i2c, 1); // set RX threshold to 6 bytes
+    MXC_I2C_SetTXThreshold((mxc_i2c_regs_t *)i2c, 1); // set TX threshold to 1 byte
+    MXC_I2C_SetRXThreshold((mxc_i2c_regs_t *)i2c, 1); // set RX threshold to 1 byte
     AsyncRequests[i2cnum] = (void *)callback;
 
     i2c->inten0 = interruptCheck;
