@@ -146,6 +146,23 @@ static inline int Wrap_MXC_WDT_SelectClockSource(mxc_wdt_regs_t *wdt, uint32_t c
         clk_src = MXC_WDT_ERTCO_CLK;
         break;
 #endif
+#if defined(CONFIG_SOC_MAX32662) || defined(CONFIG_SOC_MAX32670) || \
+    defined(CONFIG_SOC_MAX32672) || defined(CONFIG_SOC_MAX78002)
+    case 1: // ADI_MAX32_PRPH_CLK_SRC_EXTCLK
+        clk_src = MXC_WDT_EXT_CLK;
+        break;
+#endif
+#if defined(CONFIG_SOC_MAX32662) || defined(CONFIG_SOC_MAX32670) || defined(CONFIG_SOC_MAX32672)
+    case 3: // ADI_MAX32_PRPH_CLK_SRC_ERFO
+        clk_src = MXC_WDT_ERFO_CLK;
+        break;
+#endif
+#if defined(CONFIG_SOC_MAX32662) || defined(CONFIG_SOC_MAX32670) || \
+    defined(CONFIG_SOC_MAX32672) || defined(CONFIG_SOC_MAX32675) || defined(CONFIG_SOC_MAX78002)
+    case 10: // ADI_MAX32_PRPH_CLK_SRC_IPO
+        clk_src = MXC_WDT_IPO_CLK;
+        break;
+#endif
     default:
         return -1;
     }
