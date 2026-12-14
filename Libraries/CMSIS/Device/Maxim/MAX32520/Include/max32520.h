@@ -319,8 +319,6 @@ typedef enum {
 
 #define MXC_I2C_GET_BASE(i) ((i) == 0 ? MXC_BASE_I2C0 : 0)
 
-#define MXC_I2C_GET_TMR(i) ((i) == 0 ? MXC_I2C0 : 0)
-
 #define MXC_I2C_GET_IDX(p) ((p) == MXC_I2C0 ? 0 : -1)
 #define MXC_I2C_FIFO_DEPTH (8)
 
