@@ -116,9 +116,9 @@ takes a variable number of parameters that the command simply echos back one at
 a time. */
 static const CLI_Command_Definition_t xWriteCommand = {
     "write",
-    "\r\nwrite <word offset> <text>: \r\n Writes text string to flash starting at the 32-bit word "
-    "in the flash page\n specified by \"word offset\" (e.g. word offset=3 -> address offset=0xC,\n "
-    "word offset=4 -> address offset=0x10)\r\n",
+    "\r\nwrite <word offset> <text>: \r\n Writes text string to flash starting at the 128-bit word "
+    "in the flash page\n specified by \"word offset\" (e.g. word offset=4 -> address offset=0x10,\n "
+    "word offset=8 -> address offset=0x20)\r\n",
     prvWriteCommand, /* The function to run. */
     2 /* The user can enter any number of commands. */
 };

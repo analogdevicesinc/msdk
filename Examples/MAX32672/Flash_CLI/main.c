@@ -259,7 +259,13 @@ int flash_write(uint32_t startaddr, uint32_t length, uint32_t *data)
 
     // Ensure size is multiple of 128-bits
     if (0 != length % 4) {
-        LOGV("Write number of characters which is multiple of 4 : %d \n", length);
+        LOGV("Write number of words which is multiple of 4 : %d \n", length);
+        return E_BAD_PARAM;
+    }
+
+    // Address checked if it is 128-bit aligned
+    if (startaddr & 0xF) {
+        LOGV("offset address is multiple of 4 (128-bit aligned) : %d \n", startaddr);
         return E_BAD_PARAM;
     }
 
@@ -300,24 +306,18 @@ int flash_read(uint32_t startaddr, uint32_t length, uint8_t *data)
     return E_NO_ERROR;
 }
 
-// *****************************************************************************
-int check_mem(uint32_t startaddr, uint32_t length, uint32_t data)
+//******************************************************************************
+int check_erased(uint32_t startaddr, uint32_t length)
 {
     uint32_t *ptr;
 
     // Verify each memory location matches the expected value
     for (ptr = (uint32_t *)startaddr; ptr < (uint32_t *)(startaddr + length); ptr++) {
-        if (*ptr != data) {
+        if ((*ptr != 0xFFFFFFFF) && (*ptr != 0xFDFFFFFF)) {
             return 0;
         }
     }
     return 1;
-}
-
-//******************************************************************************
-int check_erased(uint32_t startaddr, uint32_t length)
-{
-    return check_mem(startaddr, length, 0xFFFFFFFF);
 }
 
 //******************************************************************************
@@ -376,7 +376,7 @@ int main(void)
     printf("\ncompute the CRC value of an array. Enter commands in the terminal window.\n");
     printf("\nNote:");
     printf("\nThe flash ECC operates on 128-bit words. If ECC is enabled (on default enabled),");
-    printf("\nflash writes must be completed 128 bits at a time.");
+    printf("\nflash writes must be completed 128 bits at a time and 128-bit aligned.");
     printf("\nThis example uses MXC_FLC_Write128 so it will operate correctly when ECC is "
            "enabled.\n\n");
 
