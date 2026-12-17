@@ -276,7 +276,7 @@ int MXC_CRC_RevA_Full_Req_Handler(int ch, int error)
                 // Continue to trigger another DMA transfer
 #if (TARGET_NUM == 32657)
                 MXC_DMA_Init(CRCdma);
-                CRCfullreq->channel = MXC_DMA_AcquireChannel(CRCdma);
+                CRCfullreq->dmaChannel = MXC_DMA_AcquireChannel(CRCdma);
 #else
                 MXC_DMA_Init();
                 CRCfullreq->dmaChannel = MXC_DMA_AcquireChannel();
@@ -595,7 +595,7 @@ int MXC_CRC_RevA_CalculateAsync(mxc_crc_reva_regs_t *crc, mxc_crc_reva_full_req_
     } else {
 #if (TARGET_NUM == 32657)
         MXC_DMA_Init(CRCdma);
-        CRCfullreq->channel = MXC_DMA_AcquireChannel(CRCdma);
+        CRCfullreq->dmaChannel = MXC_DMA_AcquireChannel(CRCdma);
 #else
         MXC_DMA_Init();
         CRCfullreq->dmaChannel = MXC_DMA_AcquireChannel();
