@@ -142,6 +142,9 @@ void MXC_ADC_RevA_ClearFlags(mxc_adc_reva_regs_t *adc, uint32_t flags)
 
 int MXC_ADC_RevA_SetConversionSpeed(mxc_adc_reva_regs_t *adc, uint32_t hz)
 {
+    // The ADC clock divider is in a part-specific GCR register, so the part-specific
+    // MXC_ADC_SetConversionSpeed() programs it before calling this function. Only the
+    // ADC clock enable is handled here; hz is not used.
     //enable clock
     adc->ctrl |= MXC_F_ADC_REVA_CTRL_CLK_EN;
     return E_NO_ERROR;
