@@ -6,7 +6,7 @@
 
 /******************************************************************************
  *
- * Copyright (C) 2024 Analog Devices, Inc.
+ * Copyright (C) 2024-2026 Analog Devices, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -117,7 +117,7 @@ int MXC_FLC_Write(uint32_t address, uint32_t length, uint32_t *buffer);
 
 /**
  * @brief      Writes 32 bits of data to flash.
- * @note       This function must be executed from RAM.
+ * @note       This function is not supported on this platform.
  * @param      address  Address in flash to start writing from.
  * @param      data     Pointer to data to be written to flash.
  * @return     #E_NO_ERROR If function is successful.
