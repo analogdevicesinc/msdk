@@ -2,7 +2,7 @@
  *
  * Copyright (C) 2022-2023 Maxim Integrated Products, Inc. (now owned by
  * Analog Devices, Inc.),
- * Copyright (C) 2023-2024 Analog Devices, Inc.
+ * Copyright (C) 2023-2026 Analog Devices, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -76,10 +76,10 @@ __weak void GPIOWAKE_IRQHandler(void)
     MXC_GPIO_Handler(MXC_GPIO_GET_IDX(MXC_GPIO1));
 }
 
-// Default handler for generic GPIO interrupts on port 2 (used by GPIO example)
-__weak void GPIO2_IRQHandler(void)
+// Default handler for generic GPIO interrupts on port 1 (used by GPIO, LP examples)
+__weak void GPIO1_IRQHandler(void)
 {
-    MXC_GPIO_Handler(MXC_GPIO_GET_IDX(MXC_GPIO2));
+    MXC_GPIO_Handler(MXC_GPIO_GET_IDX(MXC_GPIO1));
 }
 
 /******************************************************************************/
