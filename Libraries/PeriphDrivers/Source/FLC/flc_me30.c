@@ -152,27 +152,10 @@ int MXC_FLC_Write128(uint32_t address, uint32_t *data)
 //******************************************************************************
 int MXC_FLC_Write32(uint32_t address, uint32_t data)
 {
-    uint32_t addr, aligned;
-    int err;
+    (void)address;
+    (void)data;
 
-    // Address checked if it is byte addressable
-    if (address & 0x3) {
-        return E_BAD_PARAM;
-    }
-
-    // Align address to 128-bit word
-    aligned = address & 0xfffffff0;
-
-    if ((err = MXC_FLC_ME30_GetPhysicalAddress(aligned, &addr)) < E_NO_ERROR) {
-        return err;
-    }
-
-    err = MXC_FLC_RevA_Write32Using128((mxc_flc_reva_regs_t *)MXC_FLC, address, data, addr);
-
-    // Flush the cache
-    MXC_FLC_ME30_Flash_Operation();
-
-    return err;
+    return E_NOT_SUPPORTED;
 }
 
 //******************************************************************************
@@ -230,9 +213,100 @@ int MXC_FLC_LockInfoBlock(uint32_t address)
 }
 
 //******************************************************************************
+#if IAR_PRAGMAS
+#pragma section = ".flashprog"
+#else
+__attribute__((section(".flashprog")))
+#endif
 int MXC_FLC_Write(uint32_t address, uint32_t length, uint32_t *buffer)
 {
-    return MXC_FLC_Com_Write(address, length, buffer);
+    const uint8_t *src = (const uint8_t *)buffer;
+    uint32_t region_start;
+    uint32_t region_size;
+    uint32_t last;
+    uint32_t read_first;
+    uint32_t read_last;
+
+    if (length == 0) {
+        return E_NO_ERROR;
+    }
+
+    if (buffer == NULL) {
+        return E_BAD_PARAM;
+    }
+
+    /* Select the same address regions accepted by GetPhysicalAddress. */
+    if (address >= MXC_FLASH_MEM_BASE && (address - MXC_FLASH_MEM_BASE) < MXC_FLASH_MEM_SIZE) {
+        region_start = MXC_FLASH_MEM_BASE;
+        region_size = MXC_FLASH_MEM_SIZE;
+#if defined(CONFIG_TRUSTED_EXECUTION_SECURE) && (CONFIG_TRUSTED_EXECUTION_SECURE == 1)
+    } else if (address >= MXC_INFO_MEM_BASE && address - MXC_INFO_MEM_BASE < MXC_INFO_MEM_SIZE) {
+        region_start = MXC_INFO_MEM_BASE;
+        region_size = MXC_INFO_MEM_SIZE;
+#endif
+    } else {
+        return E_BAD_PARAM;
+    }
+
+    /* Check for address wraparound and crossing the selected region. */
+    if ((length - 1U) > (UINT32_MAX - address)) {
+        return E_BAD_PARAM;
+    }
+
+    if (length > (region_size - (address - region_start))) {
+        return E_BAD_PARAM;
+    }
+
+    last = address + (length - 1U);
+
+    /* ReadECC reads complete 32-byte lines, even for a 16-byte request. */
+    read_first = address & ~((uint32_t)MXC_FLC_LINE_BUFFER_MASK);
+    read_last = last | MXC_FLC_LINE_BUFFER_MASK;
+    if (read_first < region_start || (read_last - region_start) >= region_size) {
+        return E_BAD_PARAM;
+    }
+
+    while (length > 0) {
+        uint32_t line_words[4];
+        uint8_t *line = (uint8_t *)line_words;
+        uint32_t aligned = address & ~0xFU;
+        uint32_t offset = address - aligned;
+        uint32_t count = 16U - offset;
+        int err;
+
+        if (count > length) {
+            count = length;
+        }
+
+        err = MXC_FLC_ReadECC(aligned, line, 16);
+        if (err != E_NO_ERROR) {
+            return err;
+        }
+
+        /* Each 128-bit flash line must be erased before programming. */
+        for (uint32_t i = 0; i < 16U; i++) {
+            if (line[i] != 0xFFU) {
+                return E_BAD_STATE;
+            }
+        }
+
+        for (uint32_t i = 0; i < count; i++) {
+            line[offset + i] = src[i];
+        }
+
+        err = MXC_FLC_Write128(aligned, line_words);
+        if (err != E_NO_ERROR) {
+            return err;
+        }
+
+        src += count;
+        length -= count;
+        if (length > 0) {
+            address += count;
+        }
+    }
+
+    return E_NO_ERROR;
 }
 
 /* Using memcpy could cause the CPU to fetch instructions from the flash,
@@ -336,7 +410,8 @@ __attribute__((section(".flashprog")))
 int MXC_FLC_ReadECC(uint32_t address, void *buffer, int len)
 {
     int ret;
-    uint8_t buf[MXC_FLC_LINE_BUFFER_SIZE];
+    uint32_t buf_words[MXC_FLC_LINE_BUFFER_SIZE / sizeof(uint32_t)];
+    uint8_t *buf = (uint8_t *)buf_words;
     /* Bytes to read before next 32-byte aligned address */
     uint8_t bytes_to_align;
     uint8_t *ptr = buffer;
@@ -363,7 +438,7 @@ int MXC_FLC_ReadECC(uint32_t address, void *buffer, int len)
             return ret;
         }
 
-        MXC_FLC_MemCopy32((uint32_t *)ptr, (uint32_t *)buf, MXC_FLC_LINE_BUFFER_SIZE >> 2);
+        MXC_FLC_MemCopy(ptr, buf, MXC_FLC_LINE_BUFFER_SIZE);
         len -= MXC_FLC_LINE_BUFFER_SIZE;
         address += MXC_FLC_LINE_BUFFER_SIZE;
         ptr += MXC_FLC_LINE_BUFFER_SIZE;
