@@ -555,7 +555,7 @@ int MXC_SPI_RevA2_SetTSControl(mxc_spi_reva_regs_t *spi, mxc_spi_tscontrol_t ts_
 
     case MXC_SPI_TSCONTROL_SW_APP:
         spi->ctrl0 &= ~(MXC_F_SPI_REVA_CTRL0_SS_ACTIVE);
-        spi->ctrl0 &= ~(MXC_F_SPI_REVA_CTRL2_SS_POL);
+        spi->ctrl2 &= ~(MXC_F_SPI_REVA_CTRL2_SS_POL);
         break;
 
     default:
