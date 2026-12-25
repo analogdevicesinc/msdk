@@ -611,7 +611,8 @@ int MXC_SPI_RevA2_SetFrequency(mxc_spi_reva_regs_t *spi, uint32_t freq)
         scale++;
     }
 
-    if (scale == 8) {
+    // Too slow even at the largest scale, use the slowest setting
+    if (hi_clk >= 16) {
         lo_clk = 15;
         hi_clk = 15;
     }
