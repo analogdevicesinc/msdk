@@ -21,6 +21,8 @@ if (${CONFIG_SOC} MATCHES "max32666")
     set(TARGET_LC "max32665")
 elseif (${CONFIG_SOC} MATCHES "max32651")
     set(TARGET_LC "max32650")
+elseif (${CONFIG_SOC} MATCHES "max32675c")
+    set(TARGET_LC "max32675")
 else ()
     set(TARGET_LC ${CONFIG_SOC})
 endif()
@@ -31,6 +33,14 @@ zephyr_compile_definitions(
     -DMSDK_NO_GPIO_CLK_INIT=1
     -DMSDK_NO_LOCKING=1
 )
+ 
+if (CONFIG_SOC_MAX32675C)
+# MAX32675C shares the MAX32675 register set but has different nominal oscillator frequencies
+zephyr_compile_definitions(
+    -DIPO_FREQ=12000000
+    -DINRO_FREQ=115000
+)
+endif()
 
 if (CONFIG_SOC_FAMILY_MAX32_SECURE_SOC_SIGNING)
 zephyr_compile_definitions(
